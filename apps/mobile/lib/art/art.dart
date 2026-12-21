@@ -1,4 +1,4 @@
-// GENERATED from the Cinematic 2.5D art pack (v1). Do not edit by hand.
+// GENERATED from the Cinematic 2.5D art pack (v1.1). Do not edit by hand.
 // Regenerate with tool/gen_art.py after adding files to assets/art/.
 // Flutter picks 2.0x/ and 3.0x/ variants automatically by screen density.
 
@@ -77,6 +77,37 @@ abstract final class Art {
   static const chrGuardVidaWorried = '$_d/chr_guard_vida_worried.webp';
   static const chrLuma = '$_d/chr_luma.webp';
   static const chrLumaGlow = '$_d/chr_luma_glow.webp';
+  static const chrLumaPartBellyLine = '$_d/chr_luma_part_belly_line.webp';
+  static const chrLumaPartBody = '$_d/chr_luma_part_body.webp';
+  static const chrLumaPartEye = '$_d/chr_luma_part_eye.webp';
+  static const chrLumaPartEyeClosed = '$_d/chr_luma_part_eye_closed.webp';
+  static const chrLumaPartFrontFin = '$_d/chr_luma_part_front_fin.webp';
+  static const chrLumaPartSpotOff01 = '$_d/chr_luma_part_spot_off_01.webp';
+  static const chrLumaPartSpotOff02 = '$_d/chr_luma_part_spot_off_02.webp';
+  static const chrLumaPartSpotOff03 = '$_d/chr_luma_part_spot_off_03.webp';
+  static const chrLumaPartSpotOff04 = '$_d/chr_luma_part_spot_off_04.webp';
+  static const chrLumaPartSpotOff05 = '$_d/chr_luma_part_spot_off_05.webp';
+  static const chrLumaPartSpotOff06 = '$_d/chr_luma_part_spot_off_06.webp';
+  static const chrLumaPartSpotOff07 = '$_d/chr_luma_part_spot_off_07.webp';
+  static const chrLumaPartSpotOff08 = '$_d/chr_luma_part_spot_off_08.webp';
+  static const chrLumaPartSpotOff09 = '$_d/chr_luma_part_spot_off_09.webp';
+  static const chrLumaPartSpotOff10 = '$_d/chr_luma_part_spot_off_10.webp';
+  static const chrLumaPartSpotOff11 = '$_d/chr_luma_part_spot_off_11.webp';
+  static const chrLumaPartSpotOff12 = '$_d/chr_luma_part_spot_off_12.webp';
+  static const chrLumaPartSpotOn = '$_d/chr_luma_part_spot_on.webp';
+  static const chrLumaPartSpotOn01 = '$_d/chr_luma_part_spot_on_01.webp';
+  static const chrLumaPartSpotOn02 = '$_d/chr_luma_part_spot_on_02.webp';
+  static const chrLumaPartSpotOn03 = '$_d/chr_luma_part_spot_on_03.webp';
+  static const chrLumaPartSpotOn04 = '$_d/chr_luma_part_spot_on_04.webp';
+  static const chrLumaPartSpotOn05 = '$_d/chr_luma_part_spot_on_05.webp';
+  static const chrLumaPartSpotOn06 = '$_d/chr_luma_part_spot_on_06.webp';
+  static const chrLumaPartSpotOn07 = '$_d/chr_luma_part_spot_on_07.webp';
+  static const chrLumaPartSpotOn08 = '$_d/chr_luma_part_spot_on_08.webp';
+  static const chrLumaPartSpotOn09 = '$_d/chr_luma_part_spot_on_09.webp';
+  static const chrLumaPartSpotOn10 = '$_d/chr_luma_part_spot_on_10.webp';
+  static const chrLumaPartSpotOn11 = '$_d/chr_luma_part_spot_on_11.webp';
+  static const chrLumaPartSpotOn12 = '$_d/chr_luma_part_spot_on_12.webp';
+  static const chrLumaPartTail = '$_d/chr_luma_part_tail.webp';
   static const chrLumaSing = '$_d/chr_luma_sing.webp';
   static const chrLumaSpot = '$_d/chr_luma_spot.webp';
   static const chrLumaSpotOff = '$_d/chr_luma_spot_off.webp';
@@ -115,7 +146,73 @@ abstract final class Art {
   static const chrOrbiTalk = '$_d/chr_orbi_talk.webp';
   static const chrPilot = '$_d/chr_pilot.webp';
   static const chrPilotCheer = '$_d/chr_pilot_cheer.webp';
+  static const chrPilotHelmetAntenna = '$_d/chr_pilot_helmet_antenna.webp';
+  static const chrPilotHelmetCatEars = '$_d/chr_pilot_helmet_cat_ears.webp';
   static const chrPilotIdle = '$_d/chr_pilot_idle.webp';
+  static const chrPilotPartAddAntenna = '$_d/chr_pilot_part_add_antenna.webp';
+  static const chrPilotPartAddCatEars = '$_d/chr_pilot_part_add_cat_ears.webp';
+  static const chrPilotPartArmLeft = '$_d/chr_pilot_part_arm_left.webp';
+  static const chrPilotPartArmLeftCrew =
+      '$_d/chr_pilot_part_arm_left_crew.webp';
+  static const chrPilotPartArmLeftGold =
+      '$_d/chr_pilot_part_arm_left_gold.webp';
+  static const chrPilotPartArmLeftTeal =
+      '$_d/chr_pilot_part_arm_left_teal.webp';
+  static const chrPilotPartArmRight = '$_d/chr_pilot_part_arm_right.webp';
+  static const chrPilotPartArmRightCrew =
+      '$_d/chr_pilot_part_arm_right_crew.webp';
+  static const chrPilotPartArmRightGold =
+      '$_d/chr_pilot_part_arm_right_gold.webp';
+  static const chrPilotPartArmRightTeal =
+      '$_d/chr_pilot_part_arm_right_teal.webp';
+  static const chrPilotPartBodySuitCrew =
+      '$_d/chr_pilot_part_body_suit_crew.webp';
+  static const chrPilotPartBodySuitGold =
+      '$_d/chr_pilot_part_body_suit_gold.webp';
+  static const chrPilotPartBodySuitOrange =
+      '$_d/chr_pilot_part_body_suit_orange.webp';
+  static const chrPilotPartBodySuitTeal =
+      '$_d/chr_pilot_part_body_suit_teal.webp';
+  static const chrPilotPartChestPanel = '$_d/chr_pilot_part_chest_panel.webp';
+  static const chrPilotPartEyeLeft = '$_d/chr_pilot_part_eye_left.webp';
+  static const chrPilotPartEyeRight = '$_d/chr_pilot_part_eye_right.webp';
+  static const chrPilotPartFaceSkin = '$_d/chr_pilot_part_face_skin.webp';
+  static const chrPilotPartFaceSkin1 = '$_d/chr_pilot_part_face_skin_1.webp';
+  static const chrPilotPartFaceSkin2 = '$_d/chr_pilot_part_face_skin_2.webp';
+  static const chrPilotPartFaceSkin3 = '$_d/chr_pilot_part_face_skin_3.webp';
+  static const chrPilotPartFaceSkin4 = '$_d/chr_pilot_part_face_skin_4.webp';
+  static const chrPilotPartFaceSkin5 = '$_d/chr_pilot_part_face_skin_5.webp';
+  static const chrPilotPartFaceSkin6 = '$_d/chr_pilot_part_face_skin_6.webp';
+  static const chrPilotPartFaceSkin7 = '$_d/chr_pilot_part_face_skin_7.webp';
+  static const chrPilotPartFaceSkin8 = '$_d/chr_pilot_part_face_skin_8.webp';
+  static const chrPilotPartFloorGlowRed =
+      '$_d/chr_pilot_part_floor_glow_red.webp';
+  static const chrPilotPartHair = '$_d/chr_pilot_part_hair.webp';
+  static const chrPilotPartHair1 = '$_d/chr_pilot_part_hair_1.webp';
+  static const chrPilotPartHair10 = '$_d/chr_pilot_part_hair_10.webp';
+  static const chrPilotPartHair2 = '$_d/chr_pilot_part_hair_2.webp';
+  static const chrPilotPartHair3 = '$_d/chr_pilot_part_hair_3.webp';
+  static const chrPilotPartHair4 = '$_d/chr_pilot_part_hair_4.webp';
+  static const chrPilotPartHair5 = '$_d/chr_pilot_part_hair_5.webp';
+  static const chrPilotPartHair6 = '$_d/chr_pilot_part_hair_6.webp';
+  static const chrPilotPartHair7 = '$_d/chr_pilot_part_hair_7.webp';
+  static const chrPilotPartHair8 = '$_d/chr_pilot_part_hair_8.webp';
+  static const chrPilotPartHair9 = '$_d/chr_pilot_part_hair_9.webp';
+  static const chrPilotPartHeadComplete =
+      '$_d/chr_pilot_part_head_complete.webp';
+  static const chrPilotPartHelmetGlass = '$_d/chr_pilot_part_helmet_glass.webp';
+  static const chrPilotPartHelmetRim = '$_d/chr_pilot_part_helmet_rim.webp';
+  static const chrPilotPartMouthOpen = '$_d/chr_pilot_part_mouth_open.webp';
+  static const chrPilotPartMouthSmile = '$_d/chr_pilot_part_mouth_smile.webp';
+  static const chrPilotPartOutfitCrew = '$_d/chr_pilot_part_outfit_crew.webp';
+  static const chrPilotPartOutfitGold = '$_d/chr_pilot_part_outfit_gold.webp';
+  static const chrPilotPartOutfitOrange =
+      '$_d/chr_pilot_part_outfit_orange.webp';
+  static const chrPilotPartOutfitTeal = '$_d/chr_pilot_part_outfit_teal.webp';
+  static const chrPilotSuitCrew = '$_d/chr_pilot_suit_crew.webp';
+  static const chrPilotSuitGold = '$_d/chr_pilot_suit_gold.webp';
+  static const chrPilotSuitOrange = '$_d/chr_pilot_suit_orange.webp';
+  static const chrPilotSuitTeal = '$_d/chr_pilot_suit_teal.webp';
   static const chrPilotVictorySpin = '$_d/chr_pilot_victory_spin.webp';
   static const chrPilotWave = '$_d/chr_pilot_wave.webp';
   static const chrStarling = '$_d/chr_starling.webp';
@@ -225,18 +322,6 @@ abstract final class Art {
   static const petNovaDragonSheet6f = '$_d/pet_nova_dragon_sheet_6f.webp';
   static const petStarSnail = '$_d/pet_star_snail.webp';
   static const petStarSnailSheet6f = '$_d/pet_star_snail_sheet_6f.webp';
-  static const pilotCrewAntenna = '$_d/pilot_crew_antenna.webp';
-  static const pilotCrewCat = '$_d/pilot_crew_cat.webp';
-  static const pilotCrewClassic = '$_d/pilot_crew_classic.webp';
-  static const pilotGoldAntenna = '$_d/pilot_gold_antenna.webp';
-  static const pilotGoldCat = '$_d/pilot_gold_cat.webp';
-  static const pilotGoldClassic = '$_d/pilot_gold_classic.webp';
-  static const pilotOrangeAntenna = '$_d/pilot_orange_antenna.webp';
-  static const pilotOrangeCat = '$_d/pilot_orange_cat.webp';
-  static const pilotOrangeClassic = '$_d/pilot_orange_classic.webp';
-  static const pilotTealAntenna = '$_d/pilot_teal_antenna.webp';
-  static const pilotTealCat = '$_d/pilot_teal_cat.webp';
-  static const pilotTealClassic = '$_d/pilot_teal_classic.webp';
   static const pltDividaArena = '$_d/plt_divida_arena.webp';
   static const pltDividaGlobe = '$_d/plt_divida_globe.webp';
   static const pltDividaHeader = '$_d/plt_divida_header.webp';
@@ -313,6 +398,8 @@ abstract final class Art {
   static const trvWarpScene = '$_d/trv_warp_scene.webp';
   static const trvWarpStreak = '$_d/trv_warp_streak.webp';
   static const trvWhaleIcon = '$_d/trv_whale_icon.webp';
+  static const trvWhaleLayer = '$_d/trv_whale_layer.webp';
+  static const trvWhaleScene = '$_d/trv_whale_scene.webp';
   static const trvWormIcon = '$_d/trv_worm_icon.webp';
   static const trvWormRing = '$_d/trv_worm_ring.webp';
   static const trvWormScene = '$_d/trv_worm_scene.webp';
@@ -401,6 +488,37 @@ abstract final class Art {
     chrGuardVidaWorried,
     chrLuma,
     chrLumaGlow,
+    chrLumaPartBellyLine,
+    chrLumaPartBody,
+    chrLumaPartEye,
+    chrLumaPartEyeClosed,
+    chrLumaPartFrontFin,
+    chrLumaPartSpotOff01,
+    chrLumaPartSpotOff02,
+    chrLumaPartSpotOff03,
+    chrLumaPartSpotOff04,
+    chrLumaPartSpotOff05,
+    chrLumaPartSpotOff06,
+    chrLumaPartSpotOff07,
+    chrLumaPartSpotOff08,
+    chrLumaPartSpotOff09,
+    chrLumaPartSpotOff10,
+    chrLumaPartSpotOff11,
+    chrLumaPartSpotOff12,
+    chrLumaPartSpotOn,
+    chrLumaPartSpotOn01,
+    chrLumaPartSpotOn02,
+    chrLumaPartSpotOn03,
+    chrLumaPartSpotOn04,
+    chrLumaPartSpotOn05,
+    chrLumaPartSpotOn06,
+    chrLumaPartSpotOn07,
+    chrLumaPartSpotOn08,
+    chrLumaPartSpotOn09,
+    chrLumaPartSpotOn10,
+    chrLumaPartSpotOn11,
+    chrLumaPartSpotOn12,
+    chrLumaPartTail,
     chrLumaSing,
     chrLumaSpot,
     chrLumaSpotOff,
@@ -439,7 +557,60 @@ abstract final class Art {
     chrOrbiTalk,
     chrPilot,
     chrPilotCheer,
+    chrPilotHelmetAntenna,
+    chrPilotHelmetCatEars,
     chrPilotIdle,
+    chrPilotPartAddAntenna,
+    chrPilotPartAddCatEars,
+    chrPilotPartArmLeft,
+    chrPilotPartArmLeftCrew,
+    chrPilotPartArmLeftGold,
+    chrPilotPartArmLeftTeal,
+    chrPilotPartArmRight,
+    chrPilotPartArmRightCrew,
+    chrPilotPartArmRightGold,
+    chrPilotPartArmRightTeal,
+    chrPilotPartBodySuitCrew,
+    chrPilotPartBodySuitGold,
+    chrPilotPartBodySuitOrange,
+    chrPilotPartBodySuitTeal,
+    chrPilotPartChestPanel,
+    chrPilotPartEyeLeft,
+    chrPilotPartEyeRight,
+    chrPilotPartFaceSkin,
+    chrPilotPartFaceSkin1,
+    chrPilotPartFaceSkin2,
+    chrPilotPartFaceSkin3,
+    chrPilotPartFaceSkin4,
+    chrPilotPartFaceSkin5,
+    chrPilotPartFaceSkin6,
+    chrPilotPartFaceSkin7,
+    chrPilotPartFaceSkin8,
+    chrPilotPartFloorGlowRed,
+    chrPilotPartHair,
+    chrPilotPartHair1,
+    chrPilotPartHair10,
+    chrPilotPartHair2,
+    chrPilotPartHair3,
+    chrPilotPartHair4,
+    chrPilotPartHair5,
+    chrPilotPartHair6,
+    chrPilotPartHair7,
+    chrPilotPartHair8,
+    chrPilotPartHair9,
+    chrPilotPartHeadComplete,
+    chrPilotPartHelmetGlass,
+    chrPilotPartHelmetRim,
+    chrPilotPartMouthOpen,
+    chrPilotPartMouthSmile,
+    chrPilotPartOutfitCrew,
+    chrPilotPartOutfitGold,
+    chrPilotPartOutfitOrange,
+    chrPilotPartOutfitTeal,
+    chrPilotSuitCrew,
+    chrPilotSuitGold,
+    chrPilotSuitOrange,
+    chrPilotSuitTeal,
     chrPilotVictorySpin,
     chrPilotWave,
     chrStarling,
@@ -548,18 +719,6 @@ abstract final class Art {
     petNovaDragonSheet6f,
     petStarSnail,
     petStarSnailSheet6f,
-    pilotCrewAntenna,
-    pilotCrewCat,
-    pilotCrewClassic,
-    pilotGoldAntenna,
-    pilotGoldCat,
-    pilotGoldClassic,
-    pilotOrangeAntenna,
-    pilotOrangeCat,
-    pilotOrangeClassic,
-    pilotTealAntenna,
-    pilotTealCat,
-    pilotTealClassic,
     pltDividaArena,
     pltDividaGlobe,
     pltDividaHeader,
@@ -636,6 +795,8 @@ abstract final class Art {
     trvWarpScene,
     trvWarpStreak,
     trvWhaleIcon,
+    trvWhaleLayer,
+    trvWhaleScene,
     trvWormIcon,
     trvWormRing,
     trvWormScene,

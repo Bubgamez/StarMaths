@@ -53,9 +53,9 @@ flutter analyze
 
 ## Art
 
-`apps/mobile/assets/art/` holds the Cinematic 2.5D art pack (v1) as WebP, with
+`apps/mobile/assets/art/` holds the Cinematic 2.5D art pack (v1.1) as WebP, with
 `2.0x/` and `3.0x/` density variants. Use the paths in
 `apps/mobile/lib/art/art.dart` (`Art.pltPlusPrimeGlobe`, `Art.uiStarGold`...)
-instead of typing file names. The 12 `pilot_<suit>_<helmet>` images are
-pre-made outfit combinations. After adding art, run
+instead of typing file names. Build the pilot from
+`pilotLayers()` in `lib/art/pilot_layers.dart` (all layers share one canvas). After adding art, run
 `python3 tool/gen_art.py assets/art lib/art/art.dart` from `apps/mobile`.
