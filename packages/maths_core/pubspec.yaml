@@ -1,0 +1,12 @@
+name: maths_core
+description: Pure Dart maths engine for Star Rescue - skills, seeded problem generators and adaptive difficulty.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

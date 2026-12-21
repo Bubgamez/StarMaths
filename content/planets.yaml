@@ -1,0 +1,20 @@
+# Planets are content, not code: new ones ship as remote content updates.
+# The app reads a hard-coded copy of this list until sprint 3.
+version: 1
+planets:
+  - id: addition
+    name: Addition
+    skills: [add.within10, add.within20, add.2digit.nocarry, add.2digit.carry, add.3digit]
+    tier: free
+  - id: subtraction
+    name: Subtraction
+    tier: free
+  - id: multiplication
+    name: Multiplication
+    tier: free
+  - id: division
+    name: Division
+    tier: free
+  - id: fraction-nebula
+    name: Fraction Nebula
+    tier: subscription
