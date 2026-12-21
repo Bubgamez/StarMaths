@@ -2,6 +2,7 @@ import 'package:economy/economy.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../art/art.dart';
 import '../planet/planet_screen.dart';
 import '../planet/session_controller.dart';
 import 'galaxy_controller.dart';
@@ -23,9 +24,9 @@ class GalaxyScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                const Icon(Icons.local_gas_station),
+                Image.asset(Art.uiFuelCell, width: 24, height: 24),
                 Text(' ${fuel.fuelLeft}   '),
-                const Icon(Icons.star, color: Color(0xFFFFC83D)),
+                Image.asset(Art.uiStarGold, width: 24, height: 24),
                 Text(' $stars'),
               ],
             ),
@@ -87,12 +88,20 @@ class _PlanetTile extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircleAvatar(
-            radius: 40,
-            backgroundColor: planet.color,
-            child: planet.subscription
-                ? const Icon(Icons.lock, color: Colors.white)
-                : null,
+          SizedBox.square(
+            dimension: 96,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Image.asset(
+                  planet.globe,
+                  errorBuilder: (_, _, _) =>
+                      CircleAvatar(radius: 40, backgroundColor: planet.color),
+                ),
+                if (planet.subscription)
+                  const Icon(Icons.lock, color: Colors.white),
+              ],
+            ),
           ),
           const SizedBox(height: 8),
           Text(planet.name, textAlign: TextAlign.center),

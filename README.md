@@ -50,3 +50,12 @@ flutter analyze
   levels with an Elo-style rating, 1 to 3 stars per answer and a perfect-run
   bonus.
 - State is in memory only; Drift storage and sync arrive in sprints 3 to 6.
+
+## Art
+
+`apps/mobile/assets/art/` holds the Cinematic 2.5D art pack (v1) as WebP, with
+`2.0x/` and `3.0x/` density variants. Use the paths in
+`apps/mobile/lib/art/art.dart` (`Art.pltPlusPrimeGlobe`, `Art.uiStarGold`...)
+instead of typing file names. The 12 `pilot_<suit>_<helmet>` images are
+pre-made outfit combinations. After adding art, run
+`python3 tool/gen_art.py assets/art lib/art/art.dart` from `apps/mobile`.
