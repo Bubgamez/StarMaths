@@ -70,7 +70,9 @@ void main() {
 
   testWidgets('Meteorregn pays for the right meteor', (tester) async {
     final c = await pumpGame(tester, Minigame.meteor);
-    await tester.pump(const Duration(seconds: 2));
+    // Halfway down every meteor is on screen, whatever its random start
+    // height (at 2 s a high one could still be above the top edge).
+    await tester.pump(const Duration(seconds: 4));
     expect(find.textContaining('Meteor 1 av 8'), findsOneWidget);
     final prompt = tester
         .widgetList<Text>(find.byType(Text))
