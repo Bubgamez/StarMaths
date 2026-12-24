@@ -8,7 +8,9 @@ void main() {
 }
 
 class StarRescueApp extends StatelessWidget {
-  const StarRescueApp({super.key});
+  const StarRescueApp({super.key, this.showIntroOnStart = true});
+
+  final bool showIntroOnStart;
 
   @override
   Widget build(BuildContext context) {
@@ -20,9 +22,9 @@ class StarRescueApp extends StatelessWidget {
           seedColor: const Color(0xFF3B2A8C),
           brightness: Brightness.dark,
         ),
-        scaffoldBackgroundColor: const Color(0xFF0B0B2B),
+        scaffoldBackgroundColor: const Color(0xFF0E1433),
       ),
-      home: const GalaxyScreen(),
+      home: GalaxyScreen(showIntroOnStart: showIntroOnStart),
     );
   }
 }

@@ -1,134 +1,99 @@
-import 'package:flame/game.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../state/progress.dart';
+import '../../widgets/sheet.dart';
+import '../../widgets/star_count.dart';
 import '../galaxy/planets.dart';
-import 'session_controller.dart';
-import 'starfield_game.dart';
+import '../surface/surface_screen.dart';
+import 'level_sheet.dart';
+import 'mission_screen.dart';
 
-/// Flame scene in the background, Flutter widgets for the problem on top.
-class PlanetScreen extends ConsumerStatefulWidget {
+/// The planet after landing: pick a mission or go out and explore.
+class PlanetScreen extends ConsumerWidget {
   const PlanetScreen({super.key, required this.planet});
 
   final Planet planet;
 
   @override
-  ConsumerState<PlanetScreen> createState() => _PlanetScreenState();
-}
-
-class _PlanetScreenState extends ConsumerState<PlanetScreen> {
-  late final StarfieldGame _game = StarfieldGame(
-    planetColor: widget.planet.color,
-  );
-  String _input = '';
-  String? _feedback;
-
-  void _press(String key) {
-    setState(() {
-      if (key == '⌫') {
-        if (_input.isNotEmpty) _input = _input.substring(0, _input.length - 1);
-      } else if (key == 'OK') {
-        if (_input.isEmpty) return;
-        final right = ref
-            .read(sessionProvider.notifier)
-            .answer(int.parse(_input));
-        final stars = ref.read(sessionProvider).lastStars;
-        _feedback = right ? '+$stars ★' : 'Not quite, try again!';
-        _input = '';
-      } else if (_input.length < 4) {
-        _input += key;
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final s = ref.watch(sessionProvider);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final progress = ref.watch(progressProvider).of(planet.id);
+    final level = progress.levelOrDefault;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.planet.name),
-        backgroundColor: Colors.transparent,
+        title: Text(planet.name),
+        actions: const [StarCount(), SizedBox(width: 12)],
       ),
-      extendBodyBehindAppBar: true,
-      body: Stack(
-        children: [
-          Positioned.fill(child: GameWidget(game: _game)),
-          SafeArea(
-            child: s.finished
-                ? _Finished(onDone: () => Navigator.of(context).pop())
-                : Column(
-                    children: [
-                      const SizedBox(height: 16),
-                      Text('${s.index + 1} / ${s.total}'),
-                      const Spacer(),
-                      Text(
-                        '${s.problem.prompt} = ${_input.isEmpty ? '?' : _input}',
-                        style: Theme.of(context).textTheme.displayMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(_feedback ?? ''),
-                      const Spacer(),
-                      _Keypad(onKey: _press),
-                    ],
-                  ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(0, -0.6),
+            colors: [planet.color.withValues(alpha: 0.35), planet.dark],
+            radius: 1.2,
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Keypad extends StatelessWidget {
-  const _Keypad({required this.onKey});
-
-  final ValueChanged<String> onKey;
-
-  @override
-  Widget build(BuildContext context) {
-    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'];
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 12,
-        runSpacing: 12,
-        children: [
-          for (final k in keys)
-            SizedBox(
-              width: 88,
-              height: 64,
-              child: FilledButton.tonal(
-                onPressed: () => onKey(k),
-                child: Text(k, style: const TextStyle(fontSize: 24)),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Image.asset(planet.globe, height: 180),
+            const SizedBox(height: 12),
+            Center(
+              child: ActionChip(
+                avatar: const Icon(Icons.tune, size: 18),
+                label: Text(
+                  '${level.label}: ${level.starsPerRight} '
+                  '${starWord(level.starsPerRight)} per rätt svar',
+                ),
+                side: BorderSide(color: levelColors[level]!, width: 2),
+                onPressed: () async {
+                  final picked = await showLevelSheet(
+                    context,
+                    planet,
+                    current: level,
+                  );
+                  if (picked == null) return;
+                  ref
+                      .read(progressProvider.notifier)
+                      .setLevel(planet.id, picked);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          '${picked.label}: ${picked.starsPerRight} '
+                          '${starWord(picked.starsPerRight)} per rätt svar',
+                        ),
+                      ),
+                    );
+                },
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Finished extends StatelessWidget {
-  const _Finished({required this.onDone});
-
-  final VoidCallback onDone;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'Planet cleared!',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: onDone,
-            child: const Text('Back to the galaxy'),
-          ),
-        ],
+            const SizedBox(height: 8),
+            OrbiSays(
+              progress.robotFound
+                  ? '${planet.robot} följer med dig nu. Bra jobbat!'
+                  : 'Någonstans här gömmer sig en robot. Gå ut och leta!',
+            ),
+            SheetButton(
+              'Starta uppdrag',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => MissionScreen(planet: planet),
+                ),
+              ),
+            ),
+            SheetButton(
+              'Utforska planeten',
+              dark: true,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SurfaceScreen(planet: planet),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

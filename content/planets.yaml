@@ -1,20 +1,34 @@
 # Planets are content, not code: new ones ship as remote content updates.
-# The app reads a hard-coded copy of this list until sprint 3.
-version: 1
+# The app reads a hard-coded copy of this list (lib/features/galaxy/planets.dart)
+# until sprint 3. Swedish names are not final yet.
+version: 2
 planets:
-  - id: addition
-    name: Addition
-    skills: [add.within10, add.within20, add.2digit.nocarry, add.2digit.carry, add.3digit]
+  - id: add
+    name: Plusplaneten
+    topic: add
+    guard: Pip
+    robot: Pling
     tier: free
-  - id: subtraction
-    name: Subtraction
+  - id: sub
+    name: Minusmånen
+    topic: subtract
+    guard: Dash
+    robot: Mutter
     tier: free
-  - id: multiplication
-    name: Multiplication
+  - id: mul
+    name: Gångertitanen
+    topic: multiply
+    guard: Tork
+    robot: Kuggis
     tier: free
-  - id: division
-    name: Division
+  - id: div
+    name: Divida
+    topic: divide
+    guard: Vida
+    robot: Halvdan
     tier: free
-  - id: fraction-nebula
-    name: Fraction Nebula
+  - id: frac
+    name: Bråknebulosan
+    guard: Nova
+    robot: Bitsy
     tier: subscription
