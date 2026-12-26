@@ -7,5 +7,6 @@ Swedish lines that are recorded as sound clips for the read-aloud voice, in reco
 3. `voice-lines-3.json`: the planet walk, the robot companions and lines with names filled in
 4. `voice-lines-4.json`: common maths questions, answers and hints
 5. `voice-lines-5.json`: texts added after the first four lists
+6. `voice-lines-6.json`: Virrvarret, Luma, the daily adventure, boss fights and questions with a hidden number
 
 Every clip uses the same voice reference, made with VoxCPM2 (Apache-2.0). Lines without a clip are read by the device's own Swedish voice.
