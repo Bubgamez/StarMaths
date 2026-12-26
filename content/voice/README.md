@@ -9,5 +9,6 @@ Swedish lines that are recorded as sound clips for the read-aloud voice, in reco
 5. `voice-lines-5.json`: texts added after the first four lists
 6. `voice-lines-6.json`: Virrvarret, Luma, the daily adventure, boss fights and questions with a hidden number
 7. `voice-lines-7.json`: the version for ages 5 to 9, with story problems, hands-on tasks, pets and the most common questions
+8. `voice-lines-8.json`: what Orbi says after a right answer, and why a hands-on answer was wrong
 
 Every clip uses the same voice reference, made with VoxCPM2 (Apache-2.0). Lines without a clip are read by the device's own Swedish voice.
