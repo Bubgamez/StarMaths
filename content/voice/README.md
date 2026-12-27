@@ -13,5 +13,6 @@ Swedish lines that are recorded as sound clips for the read-aloud voice, in reco
 9. `voice-lines-9.json`: Orbi shows how a hands-on task works, and numbers just above 100
 10. `voice-lines-10.json`: new mission names and the sums that fit each age
 11. `voice-lines-11.json`: the planets for counting, patterns, clocks and robot paths
+12. `voice-lines-12.json`: the weekly stories in the daily adventure
 
 Every clip uses the same voice reference, made with VoxCPM2 (Apache-2.0). Lines without a clip are read by the device's own Swedish voice.
