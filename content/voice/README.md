@@ -15,5 +15,6 @@ Swedish lines that are recorded as sound clips for the read-aloud voice, in reco
 11. `voice-lines-11.json`: the planets for counting, patterns, clocks and robot paths
 12. `voice-lines-12.json`: the weekly stories in the daily adventure
 13. `voice-lines-13.json`: the guide to the next planet, and hints for sums with whole tens
+14. `voice-lines-14.json`: hungry pets, four new pet names and simpler buttons
 
 Every clip uses the same voice reference, made with VoxCPM2 (Apache-2.0). Lines without a clip are read by the device's own Swedish voice.
