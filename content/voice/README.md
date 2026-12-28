@@ -17,5 +17,6 @@ Swedish lines that are recorded as sound clips for the read-aloud voice, in reco
 13. `voice-lines-13.json`: the guide to the next planet, and hints for sums with whole tens
 14. `voice-lines-14.json`: hungry pets, four new pet names and simpler buttons
 15. `voice-lines-15.json`: the practice round and common lines that were still missing
+16. `voice-lines-16.json`: the train, claw and bubble games, their twists and the sticker album
 
 Every clip uses the same voice reference, made with VoxCPM2 (Apache-2.0). Lines without a clip are read by the device's own Swedish voice.
