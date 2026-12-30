@@ -21,5 +21,6 @@ Swedish lines that are recorded as sound clips for the read-aloud voice, in reco
 17. `voice-lines-17.json`: the seven planets for number friends, money, doubles, balance, positions and shapes, charts and measuring
 18. `voice-lines-18.json`: the main story "Lumas tolv ljus" and the friends who play tricks in missions
 19. `voice-lines-19.json`: Virrvarret lands, the boss fight and the star that flies home
+20. `voice-lines-20.json`: the main story told as a fairy tale, the opening and the first line on each planet
 
 Every clip uses the same voice reference, made with VoxCPM2 (Apache-2.0). Lines without a clip are read by the device's own Swedish voice.
