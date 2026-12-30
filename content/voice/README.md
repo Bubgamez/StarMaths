@@ -23,5 +23,7 @@ Swedish lines that are recorded as sound clips for the read-aloud voice, in reco
 19. `voice-lines-19.json`: Virrvarret lands, the boss fight and the star that flies home
 20. `voice-lines-20.json`: the main story told as a fairy tale, the opening and the first line on each planet
 21. `voice-lines-21.json`: the story where you get to know Virrvarret, the storybook page about her, and new finds in the album
+22. `voice-lines-22.json`: the new start, new colours, Minusplaneten and Myntplaneten, 24 more pet names
+23. `voice-lines-23.json`: new takes of every line with Virrvarret, kurragömma or a word like fnisset
 
 Every clip uses the same voice reference, made with VoxCPM2 (Apache-2.0). Lines without a clip are read by the device's own Swedish voice.
