@@ -26,5 +26,6 @@ Swedish lines that are recorded as sound clips for the read-aloud voice, in reco
 22. `voice-lines-22.json`: the new start, new colours, Minusplaneten and Myntplaneten, 24 more pet names
 23. `voice-lines-23.json`: new takes of every line with Virrvarret, kurragömma or a word like fnisset
 24. `voice-lines-24.json`: the space base, pet trips and games, the friends who play tricks. Pet lines last
+25. `voice-lines-25.json`: every rymdbuse by its own name, instead of "boss"
 
 Every clip uses the same voice reference, made with VoxCPM2 (Apache-2.0). Lines without a clip are read by the device's own Swedish voice.
