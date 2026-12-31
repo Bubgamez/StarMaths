@@ -28,5 +28,6 @@ Swedish lines that are recorded as sound clips for the read-aloud voice, in reco
 24. `voice-lines-24.json`: the space base, pet trips and games, the friends who play tricks. Pet lines last
 25. `voice-lines-25.json`: every rymdbuse by its own name, instead of "boss"
 26. `voice-lines-26.json`: lines on the child's screens that were in no list: pilot choice, chests, food, Galaxkatten, clock hints
+27. `voice-lines-27.json`: two lines for the pet name step
 
 Every clip uses the same voice reference, made with VoxCPM2 (Apache-2.0). Lines without a clip are read by the device's own Swedish voice.
