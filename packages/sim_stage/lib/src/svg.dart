@@ -452,7 +452,7 @@ class SvgPainter {
           ui.TextStyle(
             foreground: paint,
             fontFamily: cs.family,
-            fontFamilyFallback: const ['Nunito', 'sans-serif'],
+            fontFamilyFallback: const ['Nunito', 'Symbols'],
             fontSize: cs.fontSize,
             fontWeight: ui.FontWeight.values[(cs.weight ~/ 100 - 1).clamp(0, 8)],
           ),

@@ -96,7 +96,7 @@ export class Emitter {
         if (n.operator === '+') return `jsNum(${this.expr(n.argument)})`;
         if (n.operator === 'typeof') return `jsTypeof(${this.expr(n.argument)})`;
         if (n.operator === 'delete') return `jsDelete(${this.expr(n.argument.object)}, ${this.key(n.argument)})`;
-        if (n.operator === 'void') return 'null';
+        if (n.operator === 'void') return n.argument.type === 'Literal' ? 'null' : `jsSeq([${this.expr(n.argument)}, null])`;
         throw new Error('unary ' + n.operator);
       case 'UpdateExpression': { const v = this.assign(n.argument, `jsAdd(${this.expr(n.argument)}, ${n.operator === '++' ? 1 : -1})`); return n.prefix ? `(${v})` : `jsSub(${v}, ${n.operator === '++' ? 1 : -1})`; }
       case 'AssignmentExpression': return this.assignment(n);

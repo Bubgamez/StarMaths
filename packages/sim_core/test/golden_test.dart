@@ -42,6 +42,10 @@ String _pack(dynamic p) {
 
 void main() {
   test('asks exactly what the simulation asks', () {
+    // The questions need no browser: whatever is asked of it, nothing happens.
+    final nothing = _Nothing();
+    sim.jsHost = (n) => n == n.toLowerCase() ? nothing : (List<dynamic> a) => 0;
+    sim.jsHostNew = (n, a) => nothing;
     sim.simInit();
     sim.jsRandom = _random;
     final cases =
@@ -146,3 +150,12 @@ String md5hex(List<int> data) {
 }
 
 double _sin(int x) => sim.jsNum(sim.jsMath('sin', [x])).toDouble();
+
+class _Nothing with sim.JsHost {
+  @override
+  dynamic get(String k) => this;
+  @override
+  void set(String k, dynamic v) {}
+  @override
+  dynamic call(String name, List<dynamic> a) => this;
+}

@@ -70,6 +70,7 @@ final _mixCache = <(String, String), (List<String>, List<double>, List<double>)?
 
 /// The value between [a] and [b]. Values of a different shape switch halfway.
 String mix(String p, String a, String b, double t) {
+  if (a == b || p == 'background-image' || p == 'background-repeat') return t < .5 ? a : b;
   if (a == b || t == 0) return a;
   if (t == 1) return b;
   if (_mixCache.length > 2000) _mixCache.clear();
@@ -278,6 +279,10 @@ class Anim with JsHost {
   static String initial(String n) => switch (n) {
     'opacity' || 'scale' => '1',
     'transform' || 'filter' || 'translate' || 'rotate' || 'box-shadow' => 'none',
+    'background-image' => 'none',
+    'background-repeat' => 'repeat',
+    'background-position' => '0% 0%',
+    'background-size' || 'width' || 'height' => 'auto',
     _ when n.contains('color') => 'rgba(0,0,0,0)',
     _ => '0px',
   };

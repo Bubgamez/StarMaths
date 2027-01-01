@@ -428,6 +428,7 @@ class Painter {
     ui.Image? pic;
     El? draw;
     if (!grad) {
+      if (!image.startsWith('url(')) throw StateError('background "$image" of ${cs.decl}');
       final u = urlOf(image);
       if (images.svg(u) != null) {
         draw = drawing(u);

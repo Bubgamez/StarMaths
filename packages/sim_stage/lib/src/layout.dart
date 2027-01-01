@@ -206,7 +206,8 @@ class Layout {
         if (_isInline(b)) {
           final p = _para(b, mx ? double.infinity : 0, mx);
           c = mx ? p.maxW : p.minW;
-          b.para = null;
+          // the boxes in the text were laid out to be measured
+          if (p.atoms.isNotEmpty) b._key = null;
         } else {
           for (final k in items) {
             c = math.max(c, _ask(k, mx));
@@ -298,12 +299,24 @@ class Layout {
     return (c.pad(1).rel ? c.pad(1).of(cbW) - c.pad(1).of(0) : 0) + (c.pad(3).rel ? c.pad(3).of(cbW) - c.pad(3).of(0) : 0);
   }
 
+  static final _glyphs = <String, double>{};
+
+  /// How tall the letters of a font are, which can be more than the line.
+  static double glyphs(CS c) =>
+      c.fontSize *
+      (_glyphs[c.family] ??= () {
+        final b = ui.ParagraphBuilder(ui.ParagraphStyle(fontFamily: c.family, fontSize: 100))..addText('H');
+        final p = b.build()..layout(const ui.ParagraphConstraints(width: 1000));
+        return p.height / 100;
+      }());
+
   void _extent(Bx b, double cbW) {
     var r = 0.0, d = 0.0;
     void look(Bx p, double ox, double oy) {
       if (p.para != null) {
         r = math.max(r, ox + p.para!.x + (p.para!.p.longestLine.isFinite ? p.para!.p.longestLine : 0));
-        d = math.max(d, oy + p.para!.y + p.para!.p.height);
+        final lh = p.cs.lineHeight;
+        d = math.max(d, oy + p.para!.y + p.para!.p.height + (lh == null ? 0 : math.max(0, (glyphs(p.cs) - lh) / 2)));
       }
       for (final k in p.kids) {
         if (k.kind == Kind.text || k.kind == Kind.br) continue;
@@ -319,8 +332,8 @@ class Layout {
     }
 
     look(b, 0, 0);
-    b.scrollW = math.max(b.clientW, r - b.cs.border(3) + (b.cs.scrolls || b.kind == Kind.flex ? b.cs.pad(1).of(cbW) : 0));
-    b.scrollH = math.max(b.clientH, d - b.cs.border(0) + b.cs.pad(2).of(cbW));
+    b.scrollW = math.max(b.clientW, r - b.cs.border(3) + (b.cs.scrolls ? b.cs.pad(1).of(cbW) : 0));
+    b.scrollH = math.max(b.clientH, d - b.cs.border(0) + (b.cs.scrolls ? b.cs.pad(2).of(cbW) : 0));
   }
 
   /// Places everything that is positioned by hand inside [b].
@@ -456,7 +469,7 @@ class Layout {
     return ui.TextStyle(
       color: color ?? c.color,
       fontFamily: c.family,
-      fontFamilyFallback: const ['Nunito', 'sans-serif'],
+      fontFamilyFallback: const ['Nunito', 'Symbols'],
       fontSize: math.max(c.fontSize, .01),
       fontWeight: _wt[c.weight] ?? ui.FontWeight.w400,
       fontStyle: c.raw('font-style') == 'italic' ? ui.FontStyle.italic : ui.FontStyle.normal,
@@ -471,7 +484,7 @@ class Layout {
 
   static List<ui.Shadow> shadowsOf(String s, CS c) => c.memo(('tsh', s), () {
     return [
-      for (final one in splitTop(s, ','))
+      for (final one in splitTop(s, ',').reversed)
         () {
           final l = <double>[];
           var col = c.color;
@@ -741,7 +754,10 @@ class Layout {
           if (k.dirty) k._maxC = k._minC = null;
           basis = maxContent(k) + _pctPad(k, cw);
         }
-        i.min = c.len('min-width').auto && !c.borderBox ? 0 : 0;
+        if (c.len('min-width').auto && !c.clips) {
+          // what does not fit on a line is the least it can shrink to
+          i.min = math.min(minContent(k) + _pctPad(k, cw), _specW(k, cw) ?? double.infinity);
+        }
         i.base = basis;
         i.hyp = _clampW(k, basis, cw);
       } else {
@@ -756,6 +772,7 @@ class Layout {
           basis ??= k.h;
           if (!c.clips) i.min = own != null && k.kind != Kind.replaced ? math.min(own, content) : content;
           if (k.kind == Kind.replaced) i.min = own ?? 0;
+          if (!c.len('min-height').auto) i.min = 0;
         }
         i.base = basis;
         i.hyp = math.max(i.min, _clampH(k, basis, ch));

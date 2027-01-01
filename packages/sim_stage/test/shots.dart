@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sim_core/js.dart' as js;
 import 'package:sim_core/sim_core.dart' as sim;
 import 'package:sim_stage/sim_stage.dart';
 
@@ -28,7 +29,7 @@ void main() {
           as Map<String, dynamic>;
   testWidgets('shots', (t) async {
     await t.runAsync(() async {
-      for (final (fam, dir) in [('Baloo 2', 'Baloo2'), ('Nunito', 'Nunito')]) {
+      for (final (fam, dir) in [('Baloo 2', 'Baloo2'), ('Nunito', 'Nunito'), ('Symbols', 'Symbols')]) {
         final l = FontLoader(fam);
         for (final f
             in Directory('${plan['fonts']}').listSync().whereType<File>()) {
@@ -61,6 +62,11 @@ void main() {
           slow += us;
           frames++;
           if (us > worst) worst = us;
+          if (frames % 6 == 0) {
+            final r = ui.PictureRecorder();
+            g.stage.paint(ui.Canvas(r));
+            r.endRecording().dispose();
+          }
           await Future<void>.delayed(const Duration(milliseconds: 16));
         } while (w.elapsedMilliseconds < ms);
       }
@@ -69,6 +75,18 @@ void main() {
           g.stage.document.call('querySelector', [s]) as El?;
       for (final s in (plan['steps'] as List).cast<Map<String, dynamic>>()) {
         try {
+          if (s['answer'] != null) {
+            final right = '${js.jsGet(js.jsGet(sim.T, 'p'), 'ans')}';
+            final l = g.stage.document.call('querySelectorAll', ['.ans[data-ans]']);
+            for (final e in (l as Iterable).cast<El>()) {
+              if (('${js.jsGet(e.get('dataset'), 'ans')}' == right) ==
+                  (s['answer'] == 'right')) {
+                e.call('setAttribute', ['id', 'theAnswer']);
+                break;
+              }
+            }
+            s['click'] = '#theAnswer';
+          }
           if (s['click'] != null) {
             final e = find(s['click']);
             if (e == null) {
@@ -85,6 +103,49 @@ void main() {
             g.stage.focus(find(s['into'])!);
             g.stage.typed(s['type'] as String);
             g.stage.blur(g.stage.focused!);
+          }
+          final set = s['set'];
+          if (set is Map) {
+            set.forEach((k, v) {
+              dynamic o = sim.S;
+              final l = '$k'.split('.');
+              for (final n in l.take(l.length - 1)) {
+                o = js.jsGet(o, n);
+              }
+              js.jsSet(o, l.last, v);
+            });
+          }
+          if (s['html'] != null) find('#view')!.set('innerHTML', s['html']);
+          final act = s['act'];
+          if (act != null) {
+            _seed = 7;
+            final b = g.stage.document.call('createElement', ['button']) as El;
+            (act as Map).forEach((k, v) => b.call('setAttribute', [k, '$v']));
+            find('#view')!.call('appendChild', [b]);
+            b.call('click', []);
+            b.call('remove', []);
+          }
+          final fn = s['fn'];
+          if (fn is List) {
+            _seed = 7;
+            final f = <String, dynamic>{
+              'go': sim.go,
+              'render': sim.render,
+              'startMission': sim.startMission,
+              'startGame': sim.startGame,
+            }[fn[0]];
+            (f as Function)([...fn.skip(1)]);
+          }
+          if (s['rect'] != null) {
+            final l = g.stage.document.call('querySelectorAll', [s['rect']]);
+            for (final e in (l as Iterable).take(s['n'] as int? ?? 6)) {
+              final r = g.stage.rectOf(e as El);
+              log.add(
+                'app rect ${s['rect']} ${e.tag}.${e.get('className')} '
+                '${[for (final k in ['left', 'top', 'width', 'height']) (r[k] as num).toStringAsFixed(1)].join(' ')} '
+                'scroll ${e.get('scrollWidth')}/${e.get('clientWidth')} ${e.get('scrollHeight')}/${e.get('clientHeight')}',
+              );
+            }
           }
           if (s['scroll'] != null) find(s['scroll'])!.set('scrollTop', s['to']);
         } catch (e, st) {
@@ -110,6 +171,7 @@ void main() {
         );
         slow = worst = frames = 0;
       }
+      log.add('S.date ${js.jsGet(sim.S, 'date')} day ${js.jsGet(sim.S, 'dayNo')}');
       File('${plan['out']}/log.txt').writeAsStringSync(
         [...log, for (final m in g.images.missing) 'missing $m'].join('\n'),
       );

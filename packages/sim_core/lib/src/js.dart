@@ -346,8 +346,13 @@ dynamic jsNumber(String f, List<dynamic> a) => switch (f) {
 };
 dynamic jsString(String f, List<dynamic> a) =>
     String.fromCharCodes(a.map((x) => jsNum(x).toInt()));
-dynamic jsDate(String f, List<dynamic> a) =>
-    DateTime.now().millisecondsSinceEpoch;
+dynamic jsDate(String f, List<dynamic> a) {
+  int n(int i, int other) => i < a.length ? jsNum(a[i]).toInt() : other;
+  return f == 'UTC'
+      ? DateTime.utc(n(0, 1970), n(1, 0) + 1, n(2, 1), n(3, 0), n(4, 0), n(5, 0))
+            .millisecondsSinceEpoch
+      : DateTime.now().millisecondsSinceEpoch;
+}
 
 dynamic jsMath(String f, [List<dynamic>? args]) {
   if (args == null) return f == 'PI' ? math.pi : (List<dynamic> a) => jsMath(f, a);

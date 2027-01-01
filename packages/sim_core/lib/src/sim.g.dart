@@ -3797,7 +3797,7 @@ if (!jsT(el)) { return null;
 (jsSet(el, 'textContent', t));
 (jsSet(jsGet(el, 'style'), 'background', jsOr(c, () => '#24306B')));
 jsInvoke(jsGet(el, 'classList'), 'remove', ['show']);
-null;
+jsSeq([jsGet(el, 'offsetWidth'), null]);
 jsInvoke(jsGet(el, 'classList'), 'add', ['show']);
  return null; }
 
@@ -4631,7 +4631,7 @@ el = ((List<dynamic> a$) { dynamic i; i = jsArg(a$, 0);return jsInvoke($(['dmw']
 n = $(['dn']);
 if (jsT(n)) { (jsSet(n, 'textContent', t));
 jsInvoke(jsGet(n, 'classList'), 'remove', ['pop']);
-null;
+jsSeq([jsGet(n, 'offsetWidth'), null]);
 jsInvoke(jsGet(n, 'classList'), 'add', ['pop']);
  }
  return null; }); eq = jsStringFn([jsGet(pb, 'eq')]); n = nums([pb]); m = jsInvoke(jsRe('^(\\d+) \\+ \\? = (\\d+)\$', ''), 'exec', [eq]);
@@ -5043,7 +5043,7 @@ if (((jsEq(jsGet(T, 'mud'), 'mix') && !jsT(jsGet(T, 'locked'))) && !jsT(ragFly([
 (jsSet(S, 'seen', jsOr(jsGet(S, 'seen'), () => <String, dynamic>{})));
 k = kindOf([pb]);
 if ((((jsT(jsGet(T, 'prac')) && jsT(jsGet(jsGet(jsGet(T, 'prac'), jsGet(T, 'i')), 'show'))) && !jsT(jsGet(T, 'locked'))) && !jsEq(jsGet(jsGet(jsGet(T, 'prac'), jsGet(T, 'i')), 'p0'), pb))) { (jsSet(jsGet(jsGet(T, 'prac'), jsGet(T, 'i')), 'p0', pb));
-if (jsT(canShow([pb]))) { return null;
+if (jsT(canShow([pb]))) { return jsSeq([demoRun([true]), null]);
  }
 (jsSet(T, 'hinted', true));
 (jsSet(T, 'fb', <String, dynamic>{'bg': '#24306B', 't': 'Orbi hjälper till', 'x': jsGet(pb, 'hint')}));
@@ -5708,11 +5708,11 @@ c2 = jsCall(chip, []);
 if (!jsT(c2)) { return null;
  }
 jsInvoke(jsGet(c2, 'classList'), 'remove', ['glim']);
-null;
+jsSeq([jsGet(c2, 'offsetWidth'), null]);
 jsInvoke(jsGet(c2, 'classList'), 'add', ['glim']);
 fxAt(['fx_correct_burst', jsInvoke(c2, 'getBoundingClientRect', []), 110]);
  return null; });
-if ((jsT(false) || !jsT(jsCall(chip, [])))) { return null;
+if ((jsT(false) || !jsT(jsCall(chip, [])))) { return jsSeq([jsCall(jsHost('setTimeout'), [land, (jsT(false) ? 900 : 1600)]), null]);
  }
 x0 = ((jsEq(jsGet(S, 'screen'), 'task') && jsT(quick)) ? -105 : 0); pop = (jsT(quick) ? 380 : (jsT(task) ? 900 : 1600)); hover = (jsT(task) ? 950 : 0);
 jsCall(jsHost('setTimeout'), [land, jsAdd(jsAdd(pop, hover), 1000)]);
@@ -6266,7 +6266,7 @@ if (!jsT(false)) { jsInvoke(e, 'animate', [jsInvoke(<dynamic>[0, 7, -3, 9, 0, 11
 e = jsInvoke(b, 'querySelector', ['.sgluma']); h = jsInvoke(b, 'querySelector', ['.sghole']); end = ((List<dynamic> a$) { (jsSet(jsGet(e, 'style'), 'visibility', (jsSet(jsGet(h, 'style'), 'visibility', 'hidden'))));
  return null; });
 snd(['whale']);
-if (jsT(false)) { return null;
+if (jsT(false)) { return jsSeq([jsCall(jsHost('setTimeout'), [end, 1800]), null]);
  }
 jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { if (!jsT(jsGet(b, 'isConnected'))) { return null;
  }
@@ -6508,7 +6508,9 @@ jsInvoke(jsGet(e, 'classList'), 'add', ['outr']);
  }
  }
 last = jsEq(jsGet(c, 'k'), jsSub(jsGet(jsGet(c, 'steps'), 'length'), 1));
-if (jsT((jsT(jsGet(c, 'film')) ? !jsT(last) : jsAnd(!jsT(last), () => !jsT(jsGet(st, 'br')))))) { return null;
+if (jsT((jsT(jsGet(c, 'film')) ? !jsT(last) : jsAnd(!jsT(last), () => !jsT(jsGet(st, 'br')))))) { return jsSeq([jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { if (jsT(jsCall(here, []))) { sceneNext([]);
+ }
+ return null; }), ((jsT(jsGet(c, 'film')) && jsT(jsGet(st, 'br'))) ? 1100 : 550)]), null]);
  }
 jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { if (jsT(jsCall(here, []))) { jsSeq([filmAwake([false]), (jsSet($(['sgbt']), 'innerHTML', '${jsStr((jsT(jsGet(st, 'gal')) ? '<button class="btn sggo" data-act="galaxgo">Res till nästa galax för att hjälpa Luma!</button><button class="btn dk sgad" data-act="galaxgate"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Jag är vuxen</button>' : '<button class="btn dk sgre" data-act="sgagain" aria-label="Hör sidan igen"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 108-8H7M10 1L7 4l3 3"/></svg></button>'))}<button class="btn ${jsStr((jsT(jsGet(st, 'gal')) ? 'dk' : ''))}" data-act="sgnext">${jsStr((jsT(last) ? jsGet(c, 'label') : 'Nästa'))}</button>'))]);
  }
@@ -6663,7 +6665,7 @@ dynamic sagaPend(List<dynamic> a$) { dynamic m, z, k, id, to;
 m = jsGet(S, 'ms');
 if (((!jsT(m) || !jsT(jsGet(m, 'p'))) || !jsEq(jsGet(S, 'screen'), 'galaxy'))) { return null;
  }
-if ((jsT(jsInvoke(jsGet($(['sheet']), 'classList'), 'contains', ['on'])) || jsT(jsInvoke(jsGet($(['travel']), 'classList'), 'contains', ['on'])))) { return null;
+if ((jsT(jsInvoke(jsGet($(['sheet']), 'classList'), 'contains', ['on'])) || jsT(jsInvoke(jsGet($(['travel']), 'classList'), 'contains', ['on'])))) { return jsSeq([jsCall(jsHost('setTimeout'), [sagaPend, 500]), null]);
  }
 z = zNow([]); k = jsGet(m, 'i'); id = jsGet(jsGet(m, 'r'), k); to = jsGet(jsGet(m, 'r'), jsAdd(k, 1));
 if (jsEq(jsGet(m, 'p'), 'intro')) { return scenePlay([<dynamic>[...jsIter(jsInvoke(z, 'intro', [])), <String, dynamic>{'w': 'O', ...jsObj((jsT(jsGet(m, 'z')) ? <String, dynamic>{} : <String, dynamic>{'do': 'launch'})), 't': jsInvoke(z, 'till', [jsGet(jsGet(m, 'r'), 0)]), 'k': 0, 'id': jsGet(jsGet(m, 'r'), 0)}], ((List<dynamic> a$) { (jsSet(m, 'p', null));
@@ -7964,7 +7966,7 @@ m = $(['gmsg']);
 if (jsT(m)) { (jsSet(jsGet(m, 'firstChild'), 'textContent', jsGet(GM, 'msg')));
  }
 jsInvoke(jsGet(el, 'classList'), 'remove', ['no']);
-null;
+jsSeq([jsGet(el, 'offsetWidth'), null]);
 jsInvoke(jsGet(el, 'classList'), 'add', ['no']);
 if (jsEq(jsGet(GM, 'tries'), 2)) { autoSay([jsGet(jsGet(GM, 'b'), 'hint')]);
  }
@@ -8669,10 +8671,10 @@ snd(['blocked']);
 bfloat([(jsT(saved) ? 'Skyddad!' : '−1 sköld'), (jsT(saved) ? '#3DDCFF' : '#FF8E9C'), jsAdd(jsGet(jsGet(o, 'ship'), 0), 30), jsSub(jsGet(jsGet(o, 'ship'), 1), 30)]);
 s = $(['bshield']);
 jsInvoke(jsGet(s, 'classList'), 'remove', ['hit']);
-null;
+jsSeq([jsGet(s, 'offsetWidth'), null]);
 jsInvoke(jsGet(s, 'classList'), 'add', ['hit']);
 jsInvoke(jsGet($(['bship']), 'classList'), 'remove', ['shake']);
-null;
+jsSeq([jsGet($(['bship']), 'offsetWidth'), null]);
 jsInvoke(jsGet($(['bship']), 'classList'), 'add', ['shake']);
 bossUpdate([]);
 if (jsEq(jsGet(B, 'over'), 'lose')) { jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { if (jsEq(T, mine)) { bossLose([]);
@@ -9465,7 +9467,7 @@ jsSub(jsSet(FL, 'tries', jsAdd(jsGet(FL, 'tries'), 1)), 1);
 snd(['blocked']);
 s = jsGet($(['fship']), 'firstElementChild');
 jsInvoke(jsGet(s, 'classList'), 'remove', ['shake']);
-null;
+jsSeq([jsGet(s, 'offsetWidth'), null]);
 jsInvoke(jsGet(s, 'classList'), 'add', ['shake']);
 flyMsg([t]);
  return null; }

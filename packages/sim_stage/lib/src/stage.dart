@@ -1233,6 +1233,8 @@ class DocObj with JsHost {
         return El(jsStr(a[0]).toLowerCase());
       case 'createElementNS':
         return El(jsStr(a[1]).toLowerCase());
+      case 'createComment':
+        return El('script'); // takes no room
       case 'createTextNode':
         return Tx(jsStr(a[0]));
       case 'addEventListener':
