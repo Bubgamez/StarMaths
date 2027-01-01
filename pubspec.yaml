@@ -1,0 +1,15 @@
+name: star_rescue_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - apps/mobile
+  - packages/maths_core
+  - packages/economy
+  - packages/sim_core
+  - packages/sim_stage
+
+dev_dependencies:
+  lints: ^6.0.0

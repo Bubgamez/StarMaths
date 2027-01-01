@@ -1,0 +1,34 @@
+# Planets are content, not code: new ones ship as remote content updates.
+# The app reads a hard-coded copy of this list (lib/features/galaxy/planets.dart)
+# until sprint 3. Swedish names are not final yet.
+version: 2
+planets:
+  - id: add
+    name: Plusplaneten
+    topic: add
+    guard: Pip
+    robot: Pling
+    tier: free
+  - id: sub
+    name: Minusmånen
+    topic: subtract
+    guard: Dash
+    robot: Mutter
+    tier: free
+  - id: mul
+    name: Gångertitanen
+    topic: multiply
+    guard: Tork
+    robot: Kuggis
+    tier: free
+  - id: div
+    name: Divida
+    topic: divide
+    guard: Vida
+    robot: Halvdan
+    tier: free
+  - id: frac
+    name: Bråknebulosan
+    guard: Nova
+    robot: Bitsy
+    tier: subscription

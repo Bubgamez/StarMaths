@@ -1,0 +1,12 @@
+name: economy
+description: Pure Dart rewards economy for Star Rescue - stars, red stars, fuel and the wallet ledger.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
