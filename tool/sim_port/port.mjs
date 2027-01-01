@@ -21,4 +21,17 @@ void simInit() {
 ${r.init}
 }
 `);
+// the style sheet and the empty page around the screens
+const css = html.slice(html.indexOf('<style>') + 7, html.indexOf('</style>')).replace(/\n\s*/g, '\n'), b = html.indexOf('<div id="stage">'), body = html.slice(b, html.indexOf('<p id="note">')).trim();
+fs.writeFileSync(out.replace('sim.g.dart', 'page.g.dart'), `// GENERATED from the simulation by tool/sim_port. Do not edit.
+// dart format off
+
+/// The simulation's style sheet.
+const simCss = r'''
+${css.replaceAll("'''", "")}''';
+
+/// The page that the screens are put in.
+const simBody = r'''
+${body}''';
+`);
 console.log('wrote', r.names.length, 'names');

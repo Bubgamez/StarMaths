@@ -16,7 +16,7 @@ Fn jsHookFn(String name) =>
     (a) => jsHook(name, a);
 
 /// Something the app provides in place of a browser object.
-abstract class JsHost {
+abstract mixin class JsHost {
   dynamic get(String k);
   void set(String k, dynamic v);
   dynamic call(String name, List<dynamic> a);
@@ -442,7 +442,9 @@ dynamic jsParseJson(String s) => jsonDecode(s);
 Set<dynamic> jsNewSet(List<dynamic> a) =>
     a.isEmpty || a[0] == null ? <dynamic>{} : Set<dynamic>.of(_iter(a[0]));
 final _clock = Stopwatch()..start();
-int jsNow() => _clock.elapsedMilliseconds;
+
+/// The clock behind performance.now(). Tests put in their own.
+int Function() jsNow = () => _clock.elapsedMilliseconds;
 
 /// A map whose keys are objects.
 class JsMap {

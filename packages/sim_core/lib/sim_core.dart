@@ -4,3 +4,4 @@ library;
 
 export 'src/js.dart';
 export 'src/sim.g.dart';
+export 'src/page.g.dart';

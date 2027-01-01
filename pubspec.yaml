@@ -9,6 +9,7 @@ workspace:
   - packages/maths_core
   - packages/economy
   - packages/sim_core
+  - packages/sim_stage
 
 dev_dependencies:
   lints: ^6.0.0

@@ -34,6 +34,17 @@ dynamic T = null;
 
 dynamic blank(List<dynamic> a$) { return <String, dynamic>{'v': 2, 'wipe': 1222, 'name': 'Piloten', 'gold': 0, 'red': 0, 'pass': false, 'dayNo': 0, 'jumpsDay': -1, 'jumps': 0, 'at': 'add', 'visitedDay': <dynamic>['add'], 'prog': <String, dynamic>{'add': <dynamic>[0, 0, 0, 0, 0, 0], 'sub': <dynamic>[0, 0, 0, 0, 0, 0], 'mul': <dynamic>[0, 0, 0, 0, 0, 0], 'div': <dynamic>[0, 0, 0, 0, 0, 0], 'frac': <dynamic>[0, 0, 0, 0, 0, 0], 'neg': <dynamic>[0, 0, 0, 0, 0, 0], 'pct': <dynamic>[0, 0, 0, 0, 0, 0], 'eq': <dynamic>[0, 0, 0, 0, 0, 0], 'pow': <dynamic>[0, 0, 0, 0, 0, 0]}, 'owned': <dynamic>['p-white', 's-orange', 'h-classic', 'b-bed', 'tr-warp'], 'eq': <String, dynamic>{'travel': 'tr-warp', 'model': 'm-komet', 'paint': 'p-white', 'suit': 's-orange', 'helmet': 'h-classic', 'decal': null, 'cockpit': null, 'engine': null, 'trail': null, 'pet': null, 'dance': null}, 'stars': <dynamic>[], 'myplanet': null, 'eggXP': 0, 'xp': 0, 'rankSeen': 0, 'chDone': 0, 'xpLog': <dynamic>[], 'streak': 0, 'lastPlayDay': -1, 'q': null, 'qDay': -1, 'chest': false, 'stats': <String, dynamic>{'problems': 0, 'byPlanet': <String, dynamic>{'add': <dynamic>[0, 0], 'sub': <dynamic>[0, 0], 'mul': <dynamic>[0, 0], 'div': <dynamic>[0, 0], 'frac': <dynamic>[0, 0], 'neg': <dynamic>[0, 0], 'pct': <dynamic>[0, 0], 'eq': <dynamic>[0, 0], 'pow': <dynamic>[0, 0]}, 'minutesToday': 0}, 'limit': 20, 'screen': 'galaxy', 'planet': 'add', 'shopTab': 'Pets'}; }
 
+dynamic save(List<dynamic> a$) { try { jsInvoke(jsHost('localStorage'), 'setItem', [K, jsJSON('stringify', [S])]);
+ } catch (e) {  }
+ return null; }
+
+dynamic load(List<dynamic> a$) { try { dynamic o;
+o = jsJSON('parse', [jsInvoke(jsHost('localStorage'), 'getItem', [K])]);
+return (((jsT(o) && jsEq(jsGet(o, 'v'), 2)) && jsEq(jsGet(o, 'wipe'), 1222)) ? o : null);
+ } catch (e) { return null;
+ }
+ return null; }
+
 dynamic rollDay(List<dynamic> a$) { if (jsLoose(jsGet(S, 'date'), null)) { realDay([]);
  }
 if ((!jsEq(jsGet(S, 'qDay'), jsGet(S, 'dayNo')) || !jsT(jsGet(S, 'q')))) { dynamic picks;
@@ -3044,7 +3055,7 @@ if (((jsT(jsGet(S, 'pracPl')) && !jsEq(screen, 'task')) && !jsEq(screen, 'result
 if (jsEq(screen, 'result')) { jsInvoke(jsInvoke(jsHost('document'), 'querySelectorAll', ['.xpf']), 'forEach', [((List<dynamic> a$) { dynamic e; e = jsArg(a$, 0);return jsInvoke(e, 'remove', []); })]);
  }
 (jsSet(S, 'screen', screen));
-jsHook('save', []);
+save([]);
 render([]);
 if (((jsT(jsGet(S, 'colQ')) && jsT(jsGet(jsGet(S, 'colQ'), 'length'))) && !jsEq(screen, 'result'))) { colPump([900]);
  }
@@ -3594,7 +3605,7 @@ blip = $([jsAdd('blip-', jsGet(p, 'id'))]);
 if (!jsT(found)) { (jsSet(jsGet(blip, 'style'), 'opacity', ((jsLt(d, blipR) || jsGt(jsGet(G, 'scan'), now)) ? jsMath('max', [0.25, jsMath('min', [1, jsDiv(jsSub(blipR, d), 300)])]) : 0)));
 if (jsLt(d, 250)) { dynamic el;
 jsInvoke(jsGet(S, 'disc'), 'push', [jsGet(p, 'id')]);
-jsHook('save', []);
+save([]);
 el = $([jsAdd('pl-', jsGet(p, 'id'))]);
 jsInvoke(jsGet(el, 'classList'), 'remove', ['hid']);
 jsInvoke(el, 'removeAttribute', ['tabindex']);
@@ -3637,7 +3648,7 @@ return true;
 return false;
  return null; });
 after = ((List<dynamic> a$) { dynamic fn; fn = jsArg(a$, 0);return ((List<dynamic> a$) { jsCall(fn, []);
-jsHook('save', []);
+save([]);
 render([]);
  return null; }); });
 if (jsT(jsCall(hit, ['station', jsGet(jsGet(WORLD, 'station'), 'x'), jsGet(jsGet(WORLD, 'station'), 'y'), 60]))) { return jsSeq([jsCall(stop, []), runEvent(['station'])]);
@@ -3705,7 +3716,7 @@ return whaleSheet([]);
 if (((jsT(comet) && jsT(jsGet(G, 'kx'))) && jsT(jsCall(hit, ['comet', jsGet(G, 'kx'), jsGet(G, 'ky'), 60])))) { jsCall(stop, []);
 return cometSheet([]);
  }
-if (jsEq(jsMod(jsGet(G, 'frame'), 60), 0)) { jsHook('save', []);
+if (jsEq(jsMod(jsGet(G, 'frame'), 60), 0)) { save([]);
  }
  return null; });
 stop = ((List<dynamic> a$) { (jsSet(G, 'vx', (jsSet(G, 'vy', 0))));
@@ -3763,14 +3774,14 @@ reveal([jsGet(w, 'x'), jsGet(w, 'y'), 260]);
  }
 newly = (jsT(jsGet(jsGet(S, 'ms'), 'p')) ? <dynamic>[] : jsInvoke(REGIONS, 'filter', [((List<dynamic> a$) { dynamic g; g = jsArg(a$, 0);return jsAnd(regOpen([g]), () => !jsT(jsInvoke(jsGet(S, 'regSeen'), 'includes', [jsGet(g, 'id')]))); })]));
 if (jsT(jsGet(newly, 'length'))) { jsInvoke(newly, 'forEach', [((List<dynamic> a$) { dynamic g; g = jsArg(a$, 0);return jsInvoke(jsGet(S, 'regSeen'), 'push', [jsGet(g, 'id')]); })]);
-jsHook('save', []);
+save([]);
 jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { fx(['fx_region_unlock', 195, 420, 380]);
 sheet(['${jsStr(evt(['region_open']))}<h2>${jsStr(jsGet(jsGet(newly, 0), 'name'))} är öppet!</h2><p class="dim">Muren är borta. Flyg in och hitta vilsna vänner, gömda skatter och nya rymdvarelser.</p><button class="btn" data-act="close">Nu utforskar vi!</button>']);
  return null; }), 500]);
  }
 if (jsT(jsGet(jsGet(S, 'ms'), 'p'))) { jsCall(jsHost('setTimeout'), [sagaPend, 400]);
  } else if (!jsEq(jsGet(S, 'newsDay'), jsGet(S, 'dayNo'))) { (jsSet(S, 'newsDay', jsGet(S, 'dayNo')));
-jsHook('save', []);
+save([]);
 jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { if ((jsEq(jsGet(S, 'screen'), 'galaxy') && !jsT(jsInvoke(jsGet($(['sheet']), 'classList'), 'contains', ['on'])))) { newsSheet([]);
  }
  return null; }), 700]);
@@ -3822,7 +3833,7 @@ dynamic jumpTo(List<dynamic> a$) { dynamic id; id = jsArg(a$, 0);dynamic t;
 close([]);
 t = I([jsOr(jsGet(jsGet(S, 'eq'), 'travel'), () => 'tr-warp')]);
 playTravel([jsGet(t, 'v'), '${jsStr(jsGet(t, 'name'))} till ${jsStr(jsOr(jsGet(jsGet(WORLD, id), 'name'), () => jsGet(P([id]), 'name')))}…', ((List<dynamic> a$) { (jsSet(S, 'pos', <String, dynamic>{'x': jsAdd(jsGet(jsGet(WORLD, id), 'x'), 110), 'y': jsAdd(jsGet(jsGet(WORLD, id), 'y'), 40)}));
-jsHook('save', []);
+save([]);
 render([]);
  return null; })]);
  return null; }
@@ -3930,7 +3941,7 @@ if (!jsT(jsInvoke(jsGet(S, 'visitedDay'), 'includes', [jsGet(L, 'id')]))) { jsIn
 (jsSet(S, 'at', jsGet(L, 'id')));
 (jsSet(S, 'planet', jsGet(L, 'id')));
 (jsSet(S, 'pos', <String, dynamic>{'x': jsAdd(jsGet(n, 'x'), 110), 'y': jsAdd(jsGet(n, 'y'), 40)}));
-jsHook('save', []);
+save([]);
 go(['planet']);
 jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { return sagaLand([jsGet(L, 'id'), ((List<dynamic> a$) { return levelSheet([jsGet(L, 'id'), true]); })]); }), 120]);
  return null; }), (jsT(false) ? 100 : 950)]);
@@ -3941,7 +3952,7 @@ dynamic openCache(List<dynamic> a$) { dynamic i; i = jsArg(a$, 0);dynamic el;
 jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { return confetti([195, 480, 34]); }), 60]);
 jsInvoke(jsGet(S, 'caches'), 'push', [i]);
 (jsSet(S, 'gold', jsAdd(jsGet(S, 'gold'), 5)));
-jsHook('save', []);
+save([]);
 hudRefresh([]);
 bigStar([false, 5]);
 el = $([jsAdd('cache', i)]);
@@ -3953,7 +3964,7 @@ sheet(['${jsStr(evt(['cache']))}<p class="small" style="font-weight:800;color:#F
 dynamic whaleSheet(List<dynamic> a$) { dynamic w;
 (jsSet(S, 'whaleDay', jsGet(S, 'dayNo')));
 reveal([jsGet(G, 'wx'), jsGet(G, 'wy'), 520]);
-jsHook('save', []);
+save([]);
 w = $(['whaleW']);
 if (jsT(w)) { jsInvoke(w, 'remove', []);
  }
@@ -3963,7 +3974,7 @@ sheet(['<p class="small" style="font-weight:800;color:#4D8DFF">Händelse</p><h2>
 dynamic cometSheet(List<dynamic> a$) { dynamic c;
 (jsSet(S, 'cometDay', jsGet(S, 'dayNo')));
 (jsSet(S, 'gold', jsAdd(jsGet(S, 'gold'), 10)));
-jsHook('save', []);
+save([]);
 hudRefresh([]);
 bigStar([false, 10]);
 c = $(['cometW']);
@@ -4024,7 +4035,7 @@ if (((jsLt(jsGet(S, 'gold'), FUEL_COST) || jsGe(jsGet(S, 'fuelX'), FUEL_MAX)) ||
  }
 (jsSet(S, 'gold', jsSub(jsGet(S, 'gold'), FUEL_COST)));
 jsSub(jsSet(S, 'fuelX', jsAdd(jsGet(S, 'fuelX'), 1)), 1);
-jsHook('save', []);
+save([]);
 hudRefresh([]);
 f = $(['cFuel']);
 if (jsT(f)) { (jsSet(f, 'textContent', fuelLeft([])));
@@ -4055,7 +4066,7 @@ if (jsLt(jsGet(S, 'gold'), cost)) { return sheet(['<h2>Nästan!</h2><p class="di
  }
 (jsSet(S, 'gold', jsSub(jsGet(S, 'gold'), cost)));
 jsSub(jsSet(jsGet(S, 'up'), k, jsAdd(jsGet(jsGet(S, 'up'), k), 1)), 1);
-jsHook('save', []);
+save([]);
 render([true]);
 sheet(['<h2>${jsStr(jsGet(u, 'name'))}: ${jsStr(jsGet(jsGet(u, 'lv'), jsGet(jsGet(S, 'up'), k)))}!</h2><p class="dim">${jsStr(jsGet(u, 'what'))}</p><button class="btn" data-act="close">Toppen</button>']);
  return null; }
@@ -4217,7 +4228,7 @@ close([]);
 (jsSet(S, 'screen', 'task'));
 jsHook('SD', ['run', 'ova', null, jsGet(A, 'pid'), <dynamic>['task', 'result']]);
 newProblem([]);
-jsHook('save', []);
+save([]);
 render([]);
  return null; }
 
@@ -4257,7 +4268,7 @@ if (jsT(jsGet(S, 'pracPl'))) { (jsSet(S, 'planet', jsGet(S, 'pracPl')));
  }
 (jsSet(S, 'pracPl', null));
 quest(['missions']);
-jsHook('save', []);
+save([]);
 go(['result']);
  return null; }
 
@@ -4395,7 +4406,7 @@ jsInvoke(gifts, 'push', [I([g])]);
 jsInvoke(gifts, 'push', [null]);
  }
  }
-jsHook('save', []);
+save([]);
 hudRefresh([]);
 jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { return fx(['fx_region_unlock', 195, 330, 340]); }), 60]);
 sheet(['<p class="small" style="font-weight:800;color:#3DDCFF;text-align:center">Ny grad!</p><div style="width:110px;height:120px;margin:0 auto">${jsStr(pilotSVG([]))}</div><h2 style="text-align:center">Nu är du ${jsStr(jsGet(jsGet(RANKS, to), 'n'))}!</h2><p class="dim" style="text-align:center">Det här har du klarat genom att lära dig. Varje rätt svar och varje ny färdighet tar dig uppåt.</p>${jsStr(jsInvoke(jsInvoke(gifts, 'map', [((List<dynamic> a$) { dynamic it; it = jsArg(a$, 0);return (jsT(it) ? '<div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:56px;height:56px;flex:none">${jsStr(itemIcon([it]))}</div><div><b>Gåva för graden: ${jsStr(jsGet(it, 'name'))}</b><p class="small dim">Den väntar i din hangar.</p></div></div>' : '<div class="card"><b>Gåva för graden: +30 guldstjärnor</b><p class="small dim">Du har redan fått gåvan för den här graden.</p></div>'); })]), 'join', ['']))}<button class="btn" data-act="close">Häftigt!</button>']);
@@ -4488,7 +4499,7 @@ if (jsLt(L, k)) { if (!jsEq(skState([s2]), 'alone')) { (jsSet(s2, 'last', <dynam
 (jsSet(S, 'mLv', <String, dynamic>{}));
 jsInvoke(PLANETS, 'forEach', [((List<dynamic> a$) { dynamic p; p = jsArg(a$, 0);(jsSet(jsGet(S, 'mLv'), jsGet(p, 'id'), mastery([jsGet(p, 'id')])));
  return null; })]);
-jsHook('save', []);
+save([]);
  return null; }
 
 dynamic adapt(List<dynamic> a$) { dynamic pid, firstOk; pid = jsArg(a$, 0);firstOk = jsArg(a$, 1);dynamic r, d, ch, hot, may;
@@ -4921,7 +4932,7 @@ jsInvoke(jsGet(w, 'classList'), 'add', ['dmon']);
 if (!jsT(jsCall(live, []))) { return null;
  }
 if (jsT(first)) { (jsSet(jsGet(S, 'seen'), kindOf([pb]), 1));
-jsHook('save', []);
+save([]);
  }
 if (jsT(jsGet(pb, 'h'))) { (jsSet(T, 'hs', hInit([jsGet(pb, 'h')])));
 handsUpdate([false]);
@@ -5058,7 +5069,7 @@ if (jsT(b)) { (jsSet(b, 'disabled', jsOr(!jsT(jsInvoke(jsOr(jsGet(S, 'obName'), 
  return null; }
 
 dynamic obPilot(List<dynamic> a$) { dynamic g; g = jsArg(a$, 0);(jsSet(S, 'obGirl', g));
-jsHook('save', []);
+save([]);
 snd(['star']);
 jsInvoke(jsInvoke(jsHost('document'), 'querySelectorAll', ['[data-obgirl]']), 'forEach', [((List<dynamic> a$) { dynamic b; b = jsArg(a$, 0);dynamic on;
 on = jsEq(jsNum(jsGet(jsGet(b, 'dataset'), 'obgirl')), g);
@@ -5072,7 +5083,7 @@ obReady([]);
 
 dynamic obGo(List<dynamic> a$) { dynamic n; n = jsArg(a$, 0);(jsSet(S, 'obStep', n));
 snd(['star']);
-jsHook('save', []);
+save([]);
 render([]);
  return null; }
 
@@ -5128,7 +5139,7 @@ jsSub(jsSet(S, 'obFed', jsAdd(jsGet(S, 'obFed'), 1)), 1);
 jsSub(jsSet(S, 'treats', jsAdd(jsGet(S, 'treats'), -1)), -1);
 jsSub(jsSet(p, 'f', jsAdd(jsGet(p, 'f'), 1)), 1);
 (jsSet(p, 'm', jsMath('min', [FULL, jsAdd(petFood([k]), 1)])));
-jsHook('save', []);
+save([]);
 snd(['found']);
 render([]);
 e = $(['obP']);
@@ -5325,7 +5336,7 @@ if (jsT(jsGet(FMODE, id))) { return flyIntro([jsGet(jsGet(QK, id), 'n'), id, who
 if (jsT(jsGet(QK, id))) { return quiz([jsGet(jsGet(QK, id), 'n'), id, who]);
  }
 if (jsEq(id, 'signal')) { (jsSet(S, 'sig', jsMod(jsAdd(jsOr(jsGet(S, 'sig'), () => 0), 1), jsGet(SIGNALS, 'length'))));
-jsHook('save', []);
+save([]);
 return sheet(['${jsStr(evt(['signal']))}<p class="small" style="font-weight:800;color:#3DDCFF">Mystisk signal</p><h2>Ett meddelande långt bortifrån</h2><div class="orbi">${jsStr(orbi([]))}<p>${jsStr(jsGet(SIGNALS, jsGet(S, 'sig')))}</p></div>${jsStr(cont)}']);
  }
 if (jsEq(id, 'station')) { dynamic styles;
@@ -5394,7 +5405,7 @@ jsHook('SD', ['a', pb, o, jsEq(o, jsStringFn([jsGet(pb, 'ans')]))]);
 if (!jsEq(o, jsStringFn([jsGet(pb, 'ans')]))) { if (jsEq(jsGet(QZ, 'tries'), 0)) { logMiss([jsGet(QZ, 'pid'), pb, o]);
  }
 jsSub(jsSet(QZ, 'tries', jsAdd(jsGet(QZ, 'tries'), 1)), 1);
-jsHook('save', []);
+save([]);
 return quizSheet(['Inte riktigt. ${jsStr(jsGet(pb, 'hint'))}']);
  }
 (jsSet(QZ, 'locked', true));
@@ -5420,7 +5431,7 @@ bigStar([false, qg]);
 (jsSet(QZ, 'wrongRow', 0));
  } else { jsSub(jsSet(QZ, 'wrongRow', jsAdd(jsGet(QZ, 'wrongRow'), 1)), 1);
  }
-jsHook('save', []);
+save([]);
 hudRefresh([]);
 quizSheet([(jsEq(jsGet(QZ, 'tries'), 0) ? 'Rätt! +${jsStr(qg)} ${jsStr(starWord([qg]))}' : 'Där satt den! Ingen stjärna den här gången.')]);
 jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { dynamic K;
@@ -5431,7 +5442,7 @@ jsHook('SD', ['end', 1]);
 K = jsGet(QK, jsGet(QZ, 'kind'));
 if (jsT(jsGet(K, 'after'))) { jsInvoke(K, 'after', []);
  }
-jsHook('save', []);
+save([]);
 hudRefresh([]);
 if (jsEq(jsGet(QZ, 'kind'), 'muddle')) { jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { return fx(['fx_muddle_poof', 195, 380, 320]); }), 150]);
  }
@@ -5630,7 +5641,7 @@ if (jsEq(jsGet(T, 'mud'), 'mix')) { (jsSet(jsGet(T, 'fb'), 't', 'Du redde ut det
 if (jsT(jsGet(T, 'gst'))) { (jsSet(T, 'fb', <String, dynamic>{'bg': '#1B3F5E', 't': '${jsStr(jsGet(jsGet(GST, jsGet(T, 'gst')), 'ok'))}${jsStr((jsT(g) ? ' +${jsStr(g)} ${jsStr(starWord([g]))}' : ''))}', 'x': jsOr(jsGet(pb, 'done'), () => (jsT(first) ? 'Rätt på första försöket.' : 'Där satt den!'))}));
  }
 r = jsInvoke(btn, 'getBoundingClientRect', []);
-jsHook('save', []);
+save([]);
 render([]);
 if (jsT(g)) { burst([r, 1, red]);
 bigStar([red, g]);
@@ -5642,7 +5653,7 @@ if (((jsT(jsGet(T, 'mud')) || jsT(jsGet(T, 'gst'))) && jsEq(jsGet(jsGet(T, 'pick
 f = <String, dynamic>{...jsObj(foodRoll([])), 'from': jsAnd(jsGet(T, 'gst'), () => jsGet(jsGet(GST, jsGet(T, 'gst')), 'n'))}; on = ((List<dynamic> a$) { if ((((jsEq(jsGet(S, 'screen'), 'task') && jsEq(T, mine)) && jsT(jsGet(T, 'locked'))) && jsEq(jsGet(T, 'p'), pb))) { nextProblem([]);
  }
  return null; });
-jsHook('save', []);
+save([]);
 (jsSet(T, 'timer', jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { if (((jsEq(jsGet(S, 'screen'), 'task') && jsEq(T, mine)) && jsT(jsGet(T, 'locked')))) { chestShow([f, on]);
  }
  return null; }), (jsLe(jsOr(jsGet(S, 'age'), () => 9), 8) ? 4200 : 2900)])));
@@ -5656,7 +5667,7 @@ return null;
 (jsSet(T, 'hinted', true));
 if (jsT(jsGet(jsGet(T, 'pw'), 'shield'))) { (jsSet(jsGet(T, 'pw'), 'shield', false));
 (jsSet(T, 'fb', <String, dynamic>{'bg': '#24306B', 't': '${jsStr(jsGet(BOTS, myBot([])))} skyddade dig!', 'x': '${jsStr((jsT(jsGet(pb, 'why')) ? jsAdd(jsGet(pb, 'why'), ' ') : ''))}${jsStr(jsGet(pb, 'hint'))}'}));
-jsHook('save', []);
+save([]);
 return render([]);
  }
 jsSub(jsSet(T, 'tries', jsAdd(jsGet(T, 'tries'), 1)), 1);
@@ -5664,7 +5675,7 @@ jsSub(jsSet(T, 'tries', jsAdd(jsGet(T, 'tries'), 1)), 1);
 if (jsEq(jsGet(T, 'tries'), 1)) { jsSub(jsSet(T, 'wrongRow', jsAdd(jsGet(T, 'wrongRow'), 1)), 1);
  }
 (jsSet(T, 'fb', <String, dynamic>{'bg': '#3a2347', 't': 'Inte riktigt. Här är en ledtråd:', 'x': '${jsStr((jsT(jsGet(pb, 'why')) ? jsAdd(jsGet(pb, 'why'), ' ') : ''))}${jsStr(jsGet(pb, 'hint'))}'}));
-jsHook('save', []);
+save([]);
 render([]);
  }
  return null; }
@@ -5874,7 +5885,7 @@ if (jsEq(jsGet(it, 'slot'), 'base')) { return seeHome([id]);
 if (jsEq(jsGet(it, 'slot'), 'model')) { jsObject('assign', [jsGet(S, 'eq'), mantaOff([])]);
  }
 (jsSet(jsGet(S, 'eq'), jsGet(it, 'slot'), id));
-jsHook('save', []);
+save([]);
 render([true]);
 if (jsEq(jsGet(it, 'slot'), 'travel')) { playTravel([jsGet(it, 'v'), '${jsStr(jsGet(it, 'name'))} är ditt färdsätt']);
  }
@@ -5916,7 +5927,7 @@ if (jsEq(jsGet(it, 'slot'), 'model')) { jsObject('assign', [jsGet(S, 'eq'), mant
  }
 if (jsIn(jsGet(it, 'slot'), jsGet(S, 'eq'))) { (jsSet(jsGet(S, 'eq'), jsGet(it, 'slot'), id));
  }
-jsHook('save', []);
+save([]);
 render([true]);
 if (jsEq(jsGet(it, 'slot'), 'story')) { return storySheet([]);
  }
@@ -6658,7 +6669,7 @@ z = zNow([]); k = jsGet(m, 'i'); id = jsGet(jsGet(m, 'r'), k); to = jsGet(jsGet(
 if (jsEq(jsGet(m, 'p'), 'intro')) { return scenePlay([<dynamic>[...jsIter(jsInvoke(z, 'intro', [])), <String, dynamic>{'w': 'O', ...jsObj((jsT(jsGet(m, 'z')) ? <String, dynamic>{} : <String, dynamic>{'do': 'launch'})), 't': jsInvoke(z, 'till', [jsGet(jsGet(m, 'r'), 0)]), 'k': 0, 'id': jsGet(jsGet(m, 'r'), 0)}], ((List<dynamic> a$) { (jsSet(m, 'p', null));
 (jsSet(S, 'introSeen', true));
 (jsSet(S, 'newsDay', jsGet(S, 'dayNo')));
-jsHook('save', []);
+save([]);
 go(['galaxy']);
  return null; }), <String, dynamic>{'label': 'Nu åker vi!', 'lit': 12}]);
  }
@@ -6673,7 +6684,7 @@ if ((!jsT(to) && jsLt(jsOr(jsGet(S, 'epi'), () => 0), EPW))) { (jsSet(S, 'epi', 
 (jsSet(S, 'epDay', null));
 (jsSet(m, 'sk', 1));
  }
-jsHook('save', []);
+save([]);
 go(['galaxy']);
  return null; }), <String, dynamic>{'label': (jsT(to) ? jsInvoke(z, 'go', [k]) : jsGet(z, 'last')), 'pl': id, 'lit': k}]);
  return null; }
@@ -6681,7 +6692,7 @@ go(['galaxy']);
 dynamic sagaLand(List<dynamic> a$) { dynamic id, next; id = jsArg(a$, 0);next = jsArg(a$, 1);if ((((!jsT(sagaOn([])) || jsT(jsGet(jsGet(S, 'ms'), 'p'))) || jsT(jsGet(jsGet(S, 'ms'), 'arr'))) || !jsEq(id, sagaT([])))) { return jsCall(next, []);
  }
 scenePlay([jsInvoke(zNow([]), 'arr', [jsGet(jsGet(S, 'ms'), 'i'), id]), ((List<dynamic> a$) { (jsSet(jsGet(S, 'ms'), 'arr', true));
-jsHook('save', []);
+save([]);
 jsCall(next, []);
  return null; }), <String, dynamic>{'label': 'Nu börjar vi!', 'pl': id}]);
  return null; }
@@ -6984,7 +6995,7 @@ dynamic HOWTO = <dynamic>[<dynamic>['🚀', 'Flyg runt i rymden och leta efter p
 
 dynamic howtoSheet(List<dynamic> a$) { sheet(['<div class="orbi">${jsStr(orbi([]))}<p style="font-weight:800">Hej pilot! Jag är Orbi. Så här spelar du.</p></div><h2>Så spelar du</h2><div style="display:flex;flex-direction:column;gap:10px">${jsStr(jsInvoke(jsInvoke(HOWTO, 'map', [((List<dynamic> a$) { dynamic ic, t; final d172$ = jsIter(jsArg(a$, 0));ic = jsArg(d172$, 0); t = jsArg(d172$, 1);return '<div style="display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.06)"><span aria-hidden="true" style="font-size:28px;text-align:center">${jsStr(ic)}</span><p style="font-weight:700;margin:0;text-align:left">${jsStr(t)}</p></div>'; })]), 'join', ['']))}</div><button class="btn" data-act="close">Börja utforska</button>']);
 (jsSet(S, 'howtoSeen', true));
-jsHook('save', []);
+save([]);
  return null; }
 
 dynamic BOTS = <String, dynamic>{'kom': 'Tian', 'myn': 'Klirr', 'dub': 'Dubbis', 'lik': 'Jämna', 'spg': 'Spegla', 'tiv': 'Tivo', 'bag': 'Degis', 'add': 'Pling', 'sub': 'Mutter', 'mul': 'Kuggis', 'div': 'Halvdan', 'frac': 'Bitsy', 'neg': 'Frosti', 'pct': 'Pengo', 'eq': 'Vippa', 'pow': 'Kuben', 'geo': 'Kantis', 'cnt': 'Vippa', 'pat': 'Kuben', 'clk': 'Frosti', 'rob': 'Pengo'};
@@ -7372,7 +7383,7 @@ nw = !jsT(jsGet(jsGet(S, 'bots'), pid));
 gainXP([15, 'Robotkompis hittad']);
 if (jsT(nw)) { colAdd(['bot', pid]);
  }
-jsHook('save', []);
+save([]);
 render([]);
 colPump([350]);
  return null; })]);
@@ -7396,7 +7407,7 @@ sheet(['<div style="display:flex;gap:12px;align-items:center">${jsStr(ball([p, 5
 
 dynamic setLevel(List<dynamic> a$) { dynamic k; k = jsArg(a$, 0);(jsSet(S, 'lvl', jsOr(jsGet(S, 'lvl'), () => <String, dynamic>{})));
 (jsSet(jsGet(S, 'lvl'), jsGet(S, 'planet'), k));
-jsHook('save', []);
+save([]);
 close([]);
 render([true]);
 toast(['${jsStr(jsGet(jsGet(LVLS, k), 'n'))}: ${jsStr(jsGet(jsGet(LVLS, k), 's'))} ${jsStr(starWord([jsGet(jsGet(LVLS, k), 's')]))} per rätt svar', '#24306B']);
@@ -7503,7 +7514,7 @@ final d39$ = jsIter(colN([k]));n = jsArg(d39$, 0); m = jsArg(d39$, 1);
 if ((jsEq(n, m) && !jsT(jsGet(jsGet(S, 'colFull'), k)))) { (jsSet(jsGet(S, 'colFull'), k, 1));
 (jsSet(S, 'treats', jsAdd(jsOr(jsGet(S, 'treats'), () => 0), 10)));
  }
-jsHook('save', []);
+save([]);
  return null; }
 
 dynamic colPump(List<dynamic> a$) { dynamic d; d = jsArg(a$, 0);jsCall(jsHost('clearTimeout'), [jsGet(jsProps('colPump'), 't')]);
@@ -7515,7 +7526,7 @@ if (!jsT(jsInvoke(<dynamic>['result', 'galaxy', 'surface', 'planet', 'home', 'cr
 if (((jsT(jsInvoke(jsGet($(['sheet']), 'classList'), 'contains', ['on'])) || jsT(jsInvoke(jsGet($(['travel']), 'classList'), 'contains', ['on']))) || jsEq(HB, 5))) { return colPump([500]);
  }
 final d37$ = jsIter(jsInvoke(jsInvoke(jsGet(S, 'colQ'), 'shift', []), 'split', [':']));k = jsArg(d37$, 0); id = jsArg(d37$, 1);
-jsHook('save', []);
+save([]);
 colShow([k, (jsEq(k, 'crew') ? jsNum(id) : id)]);
  return null; }), d])));
  return null; }
@@ -7563,7 +7574,7 @@ if (jsT(first)) { jsSub(jsSet(bp, 0, jsAdd(jsGet(bp, 0), 1)), 1);
 jsSub(jsSet(GM, 'got', jsAdd(jsGet(GM, 'got'), 1)), 1);
  }
 (jsSet(GM, 'stars', jsAdd(jsGet(GM, 'stars'), g)));
-jsHook('save', []);
+save([]);
 payStars([jsGet(GM, 'pid'), g, rect]);
 (jsSet(GM, 'msg', (jsT(first) ? 'Rätt!${jsStr((jsT(g) ? ' +${jsStr(g)} ${jsStr(starWord([g]))}' : ''))}' : 'Där satt den!')));
 m = $(['gmsg']);
@@ -7579,7 +7590,7 @@ jsSub(jsSet(GM, 'tries', jsAdd(jsGet(GM, 'tries'), 1)), 1);
 (jsSet(GM, 'msg', 'Inte riktigt. ${jsStr(jsGet(jsGet(GM, 'p'), 'hint'))}'));
 if (jsEq(jsGet(GM, 'g'), 'bub')) { snd(['wrong']);
  }
-jsHook('save', []);
+save([]);
  return null; }
 
 dynamic gFoot(List<dynamic> a$) { dynamic more; more = (jsArg(a$, 0) ?? '');return '<div id="toast" role="status"></div>${jsStr(more)}<p class="small dim" style="padding:6px 16px 14px;text-align:center" id="gmsg"><span style="background:#0B0F26cc;padding:3px 10px;border-radius:10px;display:inline-block">${jsStr(jsOr(jsGet(GM, 'msg'), () => jsGet(jsGet(GAMES, jsGet(GM, 'g')), 'x')))}</span></p>'; }
@@ -7992,7 +8003,7 @@ p = P([jsGet(S, 'planet')]); f = jsOr(jsGet(FACTS, jsGet(p, 'id')), () => <dynam
 (jsSet(S, 'factI', jsOr(jsGet(S, 'factI'), () => <String, dynamic>{})));
 i = jsMod(jsOr(jsGet(jsGet(S, 'factI'), jsGet(p, 'id')), () => 0), jsMath('max', [1, jsGet(f, 'length')]));
 (jsSet(jsGet(S, 'factI'), jsGet(p, 'id'), jsAdd(i, 1)));
-jsHook('save', []);
+save([]);
 sheet(['<div style="display:flex;justify-content:center">${jsStr(guardSVG([jsGet(p, 'id'), 'happy', 120]))}</div><p class="small" style="font-weight:800;color:${jsStr(jsGet(p, 'c'))};text-align:center">${jsStr(jsGet(p, 'guard'))} på ${jsStr(jsGet(p, 'name'))}</p><h2 style="text-align:center">Visste du?</h2><p style="text-align:center;font-size:18px">${jsStr(jsOr(jsGet(f, i), () => ''))}</p><button class="btn" data-act="close">Coolt!</button><button class="btn dk" data-act="wtalk">Berätta mer</button>']);
  return null; }
 
@@ -8056,7 +8067,7 @@ if (jsEq(g, 'klo')) { jsObject('assign', [GM, <String, dynamic>{'rounds': 6, 'wo
  }
 if (jsEq(g, 'bub')) { (jsSet(GM, 'rounds', 4));
 (jsSet(S, 'screen', 'game'));
-jsHook('save', []);
+save([]);
 return bubNext([]);
  }
 if (jsEq(g, 'met')) { jsObject('assign', [GM, <String, dynamic>{'rounds': 8, 'fall': jsAdd(jsAdd(jsGet(<dynamic>[10, 8, 6.5], lvOf([pid])), (jsT(kid) ? 3 : 0)), (jsT(isRag([])) ? 14 : 0))}]);
@@ -8072,7 +8083,7 @@ pr = memPairs([pid, jsGet(<dynamic>[4, 5, 6], lvOf([pid]))]);
 (jsSet(GM, 'pairs', jsGet(pr, 'length')));
  }
 (jsSet(S, 'screen', 'game'));
-jsHook('save', []);
+save([]);
 if (!jsEq(g, 'mem')) { gNext([]);
  } else { render([]);
  }
@@ -8242,7 +8253,7 @@ if (jsT(first)) { jsSub(jsSet(GM, 'got', jsAdd(jsGet(GM, 'got'), 1)), 1);
 if (jsEq(jsGet(GM, 'g'), 'tow')) { jsSub(jsSet(GM, 'h', jsAdd(jsGet(GM, 'h'), 1)), 1);
  }
 r = jsInvoke(btn, 'getBoundingClientRect', []);
-jsHook('save', []);
+save([]);
 payStars([jsGet(GM, 'pid'), g, r]);
 (jsSet(GM, 'msg', (jsT(first) ? (jsT(g) ? 'Rätt! +${jsStr(g)} ${jsStr(starWord([g]))}' : (jsEq(jsGet(GM, 'g'), 'tow') ? 'Rätt! Tornet växer!' : 'Rätt! Alla stjärnor är tagna.')) : 'Rätt! Ingen stjärna den här gången.')));
 if ((jsEq(jsGet(GM, 'g'), 'tow') && jsEq(jsGet(GM, 'h'), 10))) { gainXP([10, 'Tornet nådde toppen']);
@@ -8320,7 +8331,7 @@ if (jsT(rec)) { (jsSet(jsGet(S, 'gBest'), key, sc));
  }
 jsHook('SD', ['end', 1, <String, dynamic>{'st': jsGet(GM, 'stars'), ...jsObj((jsEq(jsGet(GM, 'g'), 'mem') ? <String, dynamic>{'par': jsGet(GM, 'pairs'), 'miss': jsGet(GM, 'miss'), 'fel': jsInvoke(jsOr(jsGet(GM, 'mm'), () => <dynamic>[]), 'slice', [0, 12])} : (jsEq(jsGet(GM, 'g'), 'tow') ? <String, dynamic>{'hojd': jsGet(GM, 'h')} : <String, dynamic>{}))), ...jsObj((jsT(rec) ? <String, dynamic>{'rek': 1} : <String, dynamic>{}))}]);
 st = giveSticker([jsGet(GM, 'g')]); nx = twNow([jsGet(GM, 'g')]);
-jsHook('save', []);
+save([]);
 hudRefresh([]);
 sheet(['<div style="display:flex;justify-content:center">${jsStr(gIc([jsGet(GM, 'g'), 90]))}</div><h2 style="text-align:center">${jsStr((jsT(jsInvoke(<dynamic>['trn', 'klo', 'bub'], 'includes', [jsGet(GM, 'g')])) ? 'Bra spelat!' : '${jsStr(jsGet(G0, 'n'))} klart!'))}</h2><p style="text-align:center">${jsStr(line)}</p>${jsStr((jsT(rec) ? '<p class="small" style="text-align:center;font-weight:800;color:#FFC93C">Nytt rekord!</p>' : ''))}${jsStr(st)}<button class="btn" data-gstart="${jsStr(jsGet(GM, 'g'))}">Spela igen${jsStr((jsT(nx) ? '<span class="nxt">${jsStr(jsGet(TWIST, nx))}</span>' : ''))}</button><button class="btn dk" data-act="gother">Andra spel</button>']);
  return null; }
@@ -8505,7 +8516,7 @@ done = ((List<dynamic> a$) { if ((((!jsEq(T, mine) || !jsEq(jsGet(T, 'p'), pb)) 
  }
 jsInvoke(jsGet(T, 'gone'), 'push', [o]);
 (jsSet(T, 'fb', <String, dynamic>{'bg': '#24306B', 't': 'Virrvarret blåste bort ett fel svar!', 'x': jsGet(pb, 'hint')}));
-jsHook('save', []);
+save([]);
 bossUpdate([]);
  return null; });
 if (jsT(false)) { return jsCall(done, []);
@@ -8727,7 +8738,7 @@ if (jsT(jsGet(B, 'v'))) { jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { if
 palHelp([]);
  }
 (jsSet(T, 'fb', (jsT(first) ? <String, dynamic>{'bg': '#14513a', 't': (jsEq(jsGet(B, 'ch'), 3) ? 'Superskottet är laddat!' : pickOf([<dynamic>['Träff!', 'Mitt i prick!', 'Rakt på!']])), 'x': '+${jsStr(g)} ${jsStr(starWord([g]))}'} : <String, dynamic>{'bg': '#24306B', 't': 'Träff! Där satt den!', 'x': 'Ingen stjärna den här gången, men lasern träffade.'})));
-jsHook('save', []);
+save([]);
 bossUpdate([]);
 if (jsT(g)) { bigStar([jsGet(P([jsGet(S, 'planet')]), 'pass'), g]);
  }
@@ -8743,7 +8754,7 @@ bossUpdate([]);
 (jsSet(T, 'hinted', true));
 if (jsT(jsGet(jsGet(T, 'pw'), 'shield'))) { (jsSet(jsGet(T, 'pw'), 'shield', false));
 (jsSet(T, 'fb', <String, dynamic>{'bg': '#24306B', 't': '${jsStr(jsGet(BOTS, myBot([])))} skyddade dig!', 'x': jsGet(pb, 'hint')}));
-jsHook('save', []);
+save([]);
 return bossUpdate([]);
  }
 jsSub(jsSet(T, 'tries', jsAdd(jsGet(T, 'tries'), 1)), 1);
@@ -8751,7 +8762,7 @@ jsSub(jsSet(T, 'tries', jsAdd(jsGet(T, 'tries'), 1)), 1);
 if (jsEq(jsGet(T, 'tries'), 1)) { jsSub(jsSet(T, 'wrongRow', jsAdd(jsGet(T, 'wrongRow'), 1)), 1);
  }
 (jsSet(T, 'fb', <String, dynamic>{'bg': '#3a2347', 't': 'Inte riktigt. Här är en ledtråd:', 'x': jsGet(pb, 'hint')}));
-jsHook('save', []);
+save([]);
 bossUpdate([]);
 hurtShip(['wrong']);
 if (jsEq(jsGet(B, 'v'), 'foe')) { snd(['cackle']);
@@ -9179,7 +9190,7 @@ if (((jsT(g) && jsEq(x, jsGet(g, 'at'))) && !jsLoose(jsGet(S, 'gs'), null))) { (
  }
 if ((!jsT(g) || jsEq(x, jsGet(g, 'at')))) { (jsSet(S, 'gs', null));
  }
-jsHook('save', []);
+save([]);
 hudRefresh([]);
 end = jsEq(x, jsSub(EPW, 1)); nx = jsGet(jsGet(SAGOR, jsMod(jsAdd(sagaOf([n]), 1), jsGet(SAGOR, 'length'))), 't');
 sheet(['${jsStr((jsLt(x, jsSub(EPW, 1)) ? evt([jsGet(e, 'a')]) : pic([jsAdd('story_', sagaOf([n])), 'aspect-ratio:4/3', 'evtimg'])))}${jsStr(epHead([n, jsAdd(x, 1)]))}<h2>${jsStr((jsT(end) ? 'Berättelsen är klar!' : 'Du klarade det!'))}</h2>${jsStr(epOut([e]))}${jsStr(says)}${jsStr(((jsT(end) && jsT(first)) ? '<div class="card" style="display:flex;gap:12px;align-items:center"><span style="width:96px;flex:none">${jsStr(sagaPic([sagaOf([n]), 96]))}</span><p style="font-weight:800">En ny tavla hänger i din rymdbas!</p></div>' : ''))}<p class="dim small">Du fick ${jsStr(jsAdd(jsGet(FL, 'got'), 10))} stjärnor. ${jsStr((jsT(end) ? 'I morgon börjar en ny berättelse: ${jsStr(nx)}.' : 'Nästa del kommer i morgon!'))}</p>${jsStr(((jsT(g) && jsEq(x, 3)) ? '<button class="btn" data-act="epguess">Gissa vad som händer</button>' : ''))}<button class="btn ${jsStr(((jsT(g) && jsEq(x, 3)) ? 'dk' : ''))}" data-act="cont">Fortsätt utforska</button>']);
@@ -9195,7 +9206,7 @@ sheet(['<h2>${jsStr(jsGet(g, 'q'))}</h2><div style="display:grid;grid-template-c
 dynamic guessPick(List<dynamic> a$) { dynamic i; i = jsArg(a$, 0);dynamic g, o;
 g = jsGet(jsGet(SAGOR, sagaOf([epNow([])])), 'g'); o = jsGet(jsGet(g, 'o'), i);
 (jsSet(S, 'gs', i));
-jsHook('save', []);
+save([]);
 snd(['star']);
 sheet(['<div style="display:flex;justify-content:center">${jsStr(pic([jsGet(o, 0), 'width:120px;height:120px;object-fit:contain']))}</div><h2 style="text-align:center">${jsStr(jsGet(o, 1))}</h2><p style="text-align:center">Spännande! Snart får du veta.</p><button class="btn" data-act="cont">Fortsätt utforska</button>']);
  return null; }
@@ -9476,7 +9487,7 @@ if (jsEq(jsGet(K, 'mode'), 'catch')) { (jsSet(K, 'tx', jsGet(K, 'x')));
 (jsSet(K, 'ty', jsGet(K, 'y')));
  }
 flyMiss(['Inte riktigt. ${jsStr(jsGet(pb, 'hint'))}']);
-jsHook('save', []);
+save([]);
 return poke([]);
  }
 (jsSet(K, 'lock', true));
@@ -9500,7 +9511,7 @@ if (jsT(first)) { bigStar([false, 1]);
  } else { hudRefresh([]);
  }
 flyMsg([(jsT(first) ? 'Rätt! +1 stjärna' : 'Där satt den!')]);
-jsHook('save', []);
+save([]);
 jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { if ((!jsEq(FL, K) || !jsEq(jsGet(S, 'screen'), 'fly'))) { return null;
  }
 jsSub(jsSet(K, 'i', jsAdd(jsGet(K, 'i'), 1)), 1);
@@ -9519,7 +9530,7 @@ if (jsEq(jsGet(FL, 'kind'), 'daily')) { return epEnd([]);
 K = jsGet(QK, jsGet(FL, 'kind'));
 if (jsT(jsGet(K, 'after'))) { jsInvoke(K, 'after', []);
  }
-jsHook('save', []);
+save([]);
 hudRefresh([]);
 if (jsEq(jsGet(FL, 'kind'), 'muddle')) { jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { return fx(['fx_muddle_poof', 195, 380, 320]); }), 150]);
  }
@@ -9819,7 +9830,7 @@ if (jsT(o)) { (jsSet(petOf([o]), 'x', jsOr(jsGet(S, 'petX'), () => 420)));
  }
 (jsSet(jsGet(S, 'eq'), 'pet', id));
 (jsSet(S, 'petX', jsOr(jsGet(petOf([id]), 'x'), () => petX0([id]))));
-jsHook('save', []);
+save([]);
  return null; }
 
 dynamic petX0(List<dynamic> a$) { dynamic id; id = jsArg(a$, 0);return jsAdd(300, jsMod(jsMul(jsInvoke(myPets([]), 'indexOf', [id]), 173), 560)); }
@@ -9828,7 +9839,7 @@ dynamic buyCookies(List<dynamic> a$) { if (jsLt(jsGet(S, 'gold'), CKC)) { return
  }
 (jsSet(S, 'gold', jsSub(jsGet(S, 'gold'), CKC)));
 (jsSet(S, 'treats', jsAdd(jsOr(jsGet(S, 'treats'), () => 0), CKN)));
-jsHook('save', []);
+save([]);
 snd(['found']);
 render([]);
 hudRefresh([]);
@@ -10017,7 +10028,7 @@ if (jsT(jsGet(q, 'mv'))) { (jsSet(jsGet(S, 'room'), jsGet(jsGet(q, 't'), 'id'), 
 if (!jsT(jsGet(jsGet(q, 't'), 'wall'))) { (jsSet(jsGet(jsGet(q, 'b'), 'style'), 'zIndex', jsMath('round', [jsGet(jsGet(jsGet(S, 'room'), jsGet(jsGet(q, 't'), 'id')), 'y')])));
  }
 snd(['tap']);
-jsHook('save', []);
+save([]);
 (jsSet(jsGet(r, 'dataset'), 'moved', jsDate('now', [])));
  }
  return null; })))));
@@ -10039,7 +10050,7 @@ return ballTo([x, jsMath('max', [330, jsMath('min', [jsSub(RH, 12), y])])]);
  }
 b = jsInvoke(jsGet(e, 'target'), 'closest', ['button']);
 if (!jsT(b)) { if (jsLt(jsGet(jsCall(loc, [e]), 1), 260)) { (jsSet(S, 'light', jsMod(jsAdd(jsOr(jsGet(S, 'light'), () => 0), 1), jsGet(LIGHTS, 'length'))));
-jsHook('save', []);
+save([]);
 (jsSet(jsGet($(['hglow']), 'style'), 'background', jsGet(jsGet(LIGHTS, jsGet(S, 'light')), 1)));
 snd(['open']);
 toast([jsGet(jsGet(LIGHTS, jsGet(S, 'light')), 0)]);
@@ -10100,12 +10111,12 @@ if (!jsT(jsInvoke(jsGet(S, 'owned'), 'includes', [id]))) { jsInvoke(jsGet(S, 'ow
  }
 petOut([id]);
 (jsSet(S, 'treats', jsMath('max', [jsOr(jsGet(S, 'treats'), () => 0), 3])));
-jsHook('save', []);
+save([]);
 adoptSheet([id]);
  return null; }
 
 dynamic petName(List<dynamic> a$) { dynamic id, n; id = jsArg(a$, 0);n = jsArg(a$, 1);(jsSet(petOf([id]), 'n', n));
-jsHook('save', []);
+save([]);
 close([]);
 if (jsEq(jsGet(S, 'screen'), 'home')) { render([]);
 toast(['${jsStr(n)} har flyttat in!']);
@@ -10137,7 +10148,7 @@ if (jsT(food)) { jsSub(jsSet(jsGet(S, 'food'), jsGet(food, 'id'), jsAdd(jsGet(js
 (jsSet(p, 'm', jsMath('min', [FULL, jsAdd(jsGet(p, 'm'), n)])));
 lv = petLv([id]);
 (jsSet(S, 'petX', jsParseFloatFn([jsGet(jsGet($(['hpet']), 'style'), 'left')])));
-jsHook('save', []);
+save([]);
 snd(['found']);
 render([]);
 e = $(['hpet']); put = ((List<dynamic> a$) { dynamic m; m = jsArg(a$, 0);dynamic h;
@@ -10290,7 +10301,7 @@ if (jsEq(id, 'b-plant')) { if (jsEq(jsGet(S, 'plantDay'), jsGet(S, 'dayNo'))) { 
  }
 (jsSet(S, 'plantDay', jsGet(S, 'dayNo')));
 (jsSet(S, 'treats', jsAdd(jsOr(jsGet(S, 'treats'), () => 0), 1)));
-jsHook('save', []);
+save([]);
 hfloat([el, itm(['cookie', 26]), 1]);
 jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { if (jsEq(jsGet(S, 'screen'), 'home')) { render([]);
  }
@@ -10358,7 +10369,7 @@ if (((((!jsT(S) || !jsT(jsGet(S, 'trip'))) || !jsT(jsGet(jsGet(S, 'trip'), 'home
 if ((((jsT(jsInvoke(jsGet($(['sheet']), 'classList'), 'contains', ['on'])) || jsT(jsInvoke(jsGet($(['travel']), 'classList'), 'contains', ['on']))) || (jsT(jsGet(S, 'colQ')) && jsT(jsGet(jsGet(S, 'colQ'), 'length')))) || jsT(jsGet(LOOT, 'length')))) { return tripPump([900]);
  }
 (jsSet(jsGet(S, 'trip'), 'told', 1));
-jsHook('save', []);
+save([]);
 snd(['found']);
 n = jsGet(petOf([jsGet(jsGet(S, 'trip'), 'id')]), 'n');
 sheet(['<div style="display:flex;justify-content:center;align-items:flex-end">${jsStr(petImg([jsGet(jsGet(S, 'trip'), 'id'), 120]))}${jsStr(pic(['env_rescue_pod', 'width:90px;height:90px']))}</div><h2 style="text-align:center">${jsStr(n)} kommer hem!</h2><p class="dim" style="text-align:center">Vad har ${jsStr(n)} hittat?</p><button class="btn" data-go="home">Till rymdbasen</button><button class="btn dk" data-act="close">Inte nu</button>']);
@@ -10406,7 +10417,7 @@ id = petNow([]); e = $(['hpet']);
 if ((((!jsT(e) || !jsT(id)) || jsT(jsGet(S, 'trip'))) || jsT(isEgg([id])))) { return null;
  }
 (jsSet(S, 'trip', <String, dynamic>{'id': id, 'n': 0, 'need': (jsLe(ageNow([]), 6) ? 6 : 8)}));
-jsHook('save', []);
+save([]);
 (HB = 5);
 done = ((List<dynamic> a$) { if ((!jsEq(jsGet(S, 'screen'), 'home') || !jsT(jsInvoke(jsGet(jsHost('document'), 'body'), 'contains', [e])))) { return null;
  }
@@ -10443,7 +10454,7 @@ if (jsT(f)) { jsInvoke(jsGet(S, 'finds'), 'push', [jsGet(f, 0)]);
 colAdd(['find', jsGet(f, 0)]);
  } else { (jsSet(S, 'treats', jsAdd(jsOr(jsGet(S, 'treats'), () => 0), 5)));
  }
-jsHook('save', []);
+save([]);
 box = $(['hroom']); px = jsMath('max', [100, jsMath('min', [jsSub(RW, 100), jsAdd(jsGet(box, 'scrollLeft'), 195)])]); done = ((List<dynamic> a$) { if ((!jsEq(jsGet(S, 'screen'), 'home') || !jsT(jsInvoke(jsGet(jsHost('document'), 'body'), 'contains', [e])))) { return null;
  }
 (HB = null);
@@ -10576,7 +10587,7 @@ jsInvoke(jsInvoke($(['hr']), 'querySelectorAll', ['.hhide']), 'forEach', [((List
 (jsSet(jsGet(e, 'style'), 'zIndex', 428));
 if (!jsEq(jsGet(S, 'hideDay'), jsGet(S, 'dayNo'))) { (jsSet(S, 'hideDay', jsGet(S, 'dayNo')));
 (jsSet(S, 'treats', jsAdd(jsOr(jsGet(S, 'treats'), () => 0), 1)));
-jsHook('save', []);
+save([]);
 hfloat([e, itm(['cookie', 28]), 1]);
 toast(['${jsStr(n)} hittade en kaka i busken åt dig!']);
 jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { if (((jsEq(jsGet(S, 'screen'), 'home') && !jsT(HB)) && !jsT(jsInvoke(jsGet($(['sheet']), 'classList'), 'contains', ['on'])))) { render([]);
@@ -10722,7 +10733,7 @@ final d152$ = jsIter(jsInvoke(v, 'split', ['|']));k = jsArg(d152$, 0); id = jsAr
 if (jsEq(s, 'model')) { jsObject('assign', [jsGet(S, 'eq'), mantaOff([])]);
  }
 (jsSet(jsGet(S, 'eq'), s, ((jsT(on) && !jsT(jsInvoke(MUST, 'includes', [s]))) ? null : id)));
-jsHook('save', []);
+save([]);
 snd([(jsT(on) ? 'tap' : 'star')]);
 wearSheet([k]);
 (jsSet(jsInvoke($(['sheetIn']), 'querySelector', ['.wgrid']), 'scrollTop', y));
@@ -10746,7 +10757,7 @@ go(['home']);
 dynamic homeSee(List<dynamic> a$) { dynamic it, r, box, e, x;
 it = I([jsGet(S, 'hsee')]); r = $(['hr']); box = $(['hroom']);
 (jsSet(S, 'hsee', null));
-jsHook('save', []);
+save([]);
 if (!jsT(it)) { return null;
  }
 e = jsInvoke(r, 'querySelector', [(jsEq(jsGet(it, 'slot'), 'base') ? '[data-ht="${jsStr(jsGet(it, 'id'))}"]' : (jsT(jsInvoke(jsGet(WEAR, 'ship'), 'includes', [jsGet(it, 'slot')])) ? '[data-ht="x-ship"]' : (jsT(jsInvoke(jsGet(WEAR, 'me'), 'includes', [jsGet(it, 'slot')])) ? '[data-hw="me"]' : (jsEq(jsGet(it, 'slot'), 'story') ? '[data-ht="x-book"]' : (jsEq(jsGet(it, 'slot'), 'myplanet') ? '[data-hs="p"]' : '[data-hs="${jsStr(jsSub(jsGet(jsGet(S, 'stars'), 'length'), 1))}"]')))))]);
@@ -10783,7 +10794,7 @@ dynamic crew(List<dynamic> a$) { dynamic fin, tab, wrap, tile;
 if (jsEq(jsGet(jsProps('crew'), 'tab'), 'bots')) { (jsSet(jsProps('crew'), 'seen', 1));
  } else if (jsT(jsGet(jsProps('crew'), 'seen'))) { (jsSet(jsProps('crew'), 'seen', 0));
 (jsSet(S, 'colNew', <dynamic>[]));
-jsHook('save', []);
+save([]);
  }
 fin = jsInvoke(PLANETS, 'reduce', [((List<dynamic> a$) { dynamic a, p; a = jsArg(a$, 0);p = jsArg(a$, 1);return jsAdd(a, done([jsGet(p, 'id')])); }), 0]); tab = jsGet(jsProps('crew'), 'tab'); wrap = ((List<dynamic> a$) { dynamic h, b; h = jsArg(a$, 0);b = jsArg(a$, 1);return '<div class="scr">${jsStr(hudHTML([]))}<div class="scroll" style="padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:12px">${jsStr((jsT(tab) ? '<button class="back" data-act="ct-" aria-label="Tillbaka" style="position:static;flex:none">${jsStr(jsGet(ICON, 'back'))}</button>' : ''))}<h1 class="disp" style="font-size:30px">${jsStr(h)}</h1></div>${jsStr(b)}</div>${jsStr(navHTML(['crew']))}</div>'; });
 if (jsEq(tab, 'bots')) { dynamic h;
@@ -11149,7 +11160,7 @@ s = null;
 if (jsT(free)) { if ((!jsT(jsGet(S, 'pakFree')) || !jsEq(jsGet(jsGet(S, 'pakFree'), 3), ageKey([])))) { dynamic p;
 p = pkTarget([]);
 (jsSet(S, 'pakFree', <dynamic>[p, rungOf([p]), jsMath('floor', [jsMul(jsMath('random', []), 1000000000)]), ageKey([])]));
-jsHook('save', []);
+save([]);
  }
 (s = <dynamic>[jsGet(jsGet(S, 'pakFree'), 0), jsGet(jsGet(S, 'pakFree'), 1), 1, jsGet(jsGet(S, 'pakFree'), 2)]);
  } else { (s = <dynamic>[jsGet(PKB, 'p'), rungOf([jsGet(PKB, 'p')]), jsGet(PKB, 'l'), jsGet(PKB, 'seed')]);
@@ -11274,7 +11285,7 @@ jsCall(f, []);
 
 dynamic ACT = 0;
 
-dynamic start(List<dynamic> a$) { dynamic data; data = jsArg(a$, 0);(S = jsOr(jsOr(jsAnd(jsAnd(jsAnd(data, () => jsGet(data, 'S')), () => jsEq(jsGet(jsGet(data, 'S'), 'v'), 2)), () => jsGet(data, 'S')), () => jsHook('load', [])), () => blank([])));
+dynamic start(List<dynamic> a$) { dynamic data; data = jsArg(a$, 0);(S = jsOr(jsOr(jsAnd(jsAnd(jsAnd(data, () => jsGet(data, 'S')), () => jsEq(jsGet(jsGet(data, 'S'), 'v'), 2)), () => jsGet(data, 'S')), () => load([])), () => blank([])));
 { dynamic d, fill;
 d = blank([]); fill = ((List<dynamic> a$) { dynamic o, b; o = jsArg(a$, 0);b = jsArg(a$, 1);for (final dynamic e1$ in jsObject('keys', [b])) { dynamic k = e1$; { if (((jsEq(jsGet(o, k), null) || (jsEq(jsGet(o, k), null) && jsEq(jsTypeof(jsGet(b, k)), 'number'))) || (jsEq(jsTypeof(jsGet(b, k)), 'number') && jsT(jsNumber('isNaN', [jsGet(o, k)]))))) { (jsSet(o, k, jsGet(b, k)));
  }
@@ -11319,7 +11330,7 @@ realDay([]);
 rollDay([]);
 if (!jsT(jsGet(S, 'd0'))) { (jsSet(S, 'd0', dayTotals([])));
  }
-jsHook('save', []);
+save([]);
 render([]);
  return null; }
 
@@ -11429,16 +11440,16 @@ obName([]);
  }
  return null; })]);
 jsInvoke(jsHost('document'), 'addEventListener', ['change', ((List<dynamic> a$) { dynamic e; e = jsArg(a$, 0);if (jsEq(jsGet(jsGet(e, 'target'), 'id'), 'sdOn')) { jsHook('SD', ['setOn', jsEq(jsGet(jsGet(e, 'target'), 'value'), '1')]);
-jsHook('save', []);
+save([]);
  }
 if (jsEq(jsGet(jsGet(e, 'target'), 'id'), 'lim')) { (jsSet(S, 'limit', jsNumberFn([jsGet(jsGet(e, 'target'), 'value')])));
-jsHook('save', []);
+save([]);
  }
 if (jsEq(jsGet(jsGet(e, 'target'), 'id'), 'age')) { setAge([jsGet(jsGet(e, 'target'), 'value')]);
 render([true]);
  }
 if (jsEq(jsGet(jsGet(e, 'target'), 'id'), 'nick')) { (jsSet(S, 'name', jsOr(jsInvoke(jsInvoke(jsOr(jsGet(jsGet(e, 'target'), 'value'), () => ''), 'trim', []), 'slice', [0, 12]), () => jsGet(S, 'name'))));
-jsHook('save', []);
+save([]);
 render([true]);
  }
  return null; })]);
@@ -11480,7 +11491,7 @@ if (jsT(jsGet(d, 'food'))) { close([]);
 return petFeed([1, foodOf([jsGet(d, 'food')])]);
  }
 if (jsT(jsGet(d, 'petuse'))) { (jsSet(jsGet(S, 'eq'), 'pet', jsGet(d, 'petuse')));
-jsHook('save', []);
+save([]);
 close([]);
 return render([]);
  }
@@ -11497,7 +11508,7 @@ return obGo([3]);
  }
 if (jsT(jsGet(d, 'obpaint'))) { (jsSet(S, 'obPaint', jsGet(d, 'obpaint')));
 snd(['tap']);
-jsHook('save', []);
+save([]);
 return render([]);
  }
 if (jsT(jsGet(d, 'obpet'))) { if (!jsEq(jsGet(d, 'obpet'), jsGet(S, 'obPet'))) { obUnpet([]);
@@ -11508,14 +11519,14 @@ if (jsT(jsGet(d, 'obpet'))) { if (!jsEq(jsGet(d, 'obpet'), jsGet(S, 'obPet'))) {
 return obGo([5]);
  }
 if (jsT(jsGet(d, 'obpn'))) { (jsSet(S, 'obPn', jsGet(d, 'obpn')));
-jsHook('save', []);
+save([]);
 render([]);
 return sayIt([jsGet(d, 'obpn')]);
  }
 if (jsT(jsGet(d, 'obgirl'))) { return obPilot([jsNum(jsGet(d, 'obgirl'))]);
  }
 if (jsT(jsGet(d, 'setgirl'))) { (jsSet(S, 'girl', jsNum(jsGet(d, 'setgirl'))));
-jsHook('save', []);
+save([]);
 snd(['star']);
 return wearSheet(['me']);
  }
@@ -11561,7 +11572,7 @@ if (jsT(jsGet(d, 'wd'))) { (jsSet(WK7, 'd', jsNum(jsGet(d, 'wd'))));
 return render([true]);
  }
 if (jsT(jsGet(d, 'bot'))) { (jsSet(S, 'botWith', jsGet(d, 'bot')));
-jsHook('save', []);
+save([]);
 return render([true]);
  }
 if (!jsEq(jsGet(d, 'lvl'), null)) { return setLevel([jsNum(jsGet(d, 'lvl'))]);
@@ -11569,7 +11580,7 @@ if (!jsEq(jsGet(d, 'lvl'), null)) { return setLevel([jsNum(jsGet(d, 'lvl'))]);
 if (!jsEq(jsGet(d, 'lvall'), null)) { (jsSet(S, 'lvl', <String, dynamic>{}));
 jsInvoke(ALLPLANETS, 'forEach', [((List<dynamic> a$) { dynamic p; p = jsArg(a$, 0);(jsSet(jsGet(S, 'lvl'), jsGet(p, 'id'), jsNum(jsGet(d, 'lvall'))));
  return null; })]);
-jsHook('save', []);
+save([]);
 return render([true]);
  }
 if (jsT(jsGet(d, 'gstart'))) { return startGame([jsGet(d, 'gstart')]);
@@ -11585,11 +11596,11 @@ if (!jsEq(jsGet(d, 'mc'), null)) { return mFlip([jsNum(jsGet(d, 'mc'))]);
 if (jsT(jsGet(d, 'wgo'))) { return (jsEq(jsGet(d, 'wgo'), 'guard') ? guardTalk([]) : gameIntro([jsGet(d, 'wgo')]));
  }
 if (jsT(jsGet(d, 'jstyle'))) { (jsSet(jsGet(S, 'eq'), 'travel', jsGet(d, 'jstyle')));
-jsHook('save', []);
+save([]);
 return jumpSheet([]);
  }
 if (jsT(jsGet(d, 'stastyle'))) { (jsSet(jsGet(S, 'eq'), 'travel', jsGet(d, 'stastyle')));
-jsHook('save', []);
+save([]);
 jsInvoke(jsInvoke(jsGet(b, 'parentElement'), 'querySelectorAll', ['button']), 'forEach', [((List<dynamic> a$) { dynamic x; x = jsArg(a$, 0);dynamic on;
 on = jsEq(x, b);
 (jsSet(jsGet(x, 'style'), 'background', (jsT(on) ? '#FFC93C' : '#24306B')));
@@ -11606,7 +11617,7 @@ if (!jsEq(jsGet(d, 'mission'), null)) { return startMission([jsNumberFn([jsGet(d
 if (!jsEq(jsGet(d, 'ans'), null)) { return answer([jsGet(d, 'ans'), b]);
  }
 if (jsT(jsGet(d, 'tab'))) { (jsSet(S, 'shopTab', jsGet(d, 'tab')));
-jsHook('save', []);
+save([]);
 return render([]);
  }
 if (jsT(jsGet(d, 'item'))) { return tapItem([jsGet(d, 'item')]);
@@ -11618,7 +11629,7 @@ final d1$ = jsIter(jsInvoke(jsGet(d, 'equip'), 'split', ['|']));sl = jsArg(d1$, 
 if (jsEq(sl, 'model')) { jsObject('assign', [jsGet(S, 'eq'), mantaOff([])]);
  }
 (jsSet(jsGet(S, 'eq'), sl, jsOr(id, () => null)));
-jsHook('save', []);
+save([]);
 return render([true]);
  }
 a = jsGet(d, 'act');
@@ -11685,7 +11696,7 @@ return null;
  }
 if (jsEq(a, 'sagatest')) { if ((jsT(sagaOn([])) && !jsEq(jsGet(jsGet(S, 'ms'), 'p'), 'intro'))) { (jsSet(jsGet(S, 'ms'), 'p', 'clear'));
  }
-jsHook('save', []);
+save([]);
 return go(['galaxy']);
  }
 if (jsEq(a, 'sagaboss')) { dynamic t;
@@ -11696,13 +11707,13 @@ if ((!jsT(t) || jsT(jsGet(jsGet(S, 'ms'), 'p')))) { return null;
 (jsSet(jsGet(S, 'ms'), 'arr', true));
 if (!jsT(jsInvoke(jsGet(S, 'visitedDay'), 'includes', [t]))) { jsInvoke(jsGet(S, 'visitedDay'), 'push', [t]);
  }
-jsHook('save', []);
+save([]);
 return startMission([5]);
  }
 if (jsEq(a, 'gsttest')) { dynamic k;
 k = jsObject('keys', [GST]);
 (jsSet(S, 'gstNext', jsGet(k, jsMod(jsAdd(jsInvoke(k, 'indexOf', [jsGet(S, 'gstNext')]), 1), jsGet(k, 'length')))));
-jsHook('save', []);
+save([]);
 return render([true]);
  }
 if (jsEq(a, 'coltest')) { dynamic k, id;
@@ -11710,7 +11721,7 @@ k = (jsSet(coltest, 'k', (jsEq(jsGet(coltest, 'k'), 'bot') ? 'pl' : 'bot'))); id
 return (jsT(id) ? colShow([k, id, true]) : null);
  }
 if (jsEq(a, 'sagareset')) { (jsSet(S, 'ms', null));
-jsHook('save', []);
+save([]);
 return go(['galaxy']);
  }
 if (jsEq(a, 'epguess')) { return guessSheet([]);
@@ -11731,7 +11742,7 @@ return flyStart([]);
 if (jsEq(a, 'rpow')) { return usePower([]);
  }
 if (jsEq(a, 'mudnext')) { (jsSet(S, 'mudNext', true));
-jsHook('save', []);
+save([]);
 return render([true]);
  }
 if (jsEq(a, 'hgo')) { return handsGo([b]);
@@ -11741,7 +11752,7 @@ if (jsEq(a, 'galname')) { return adoptSheet(['pet-galax']);
 if (jsEq(a, 'galinfo')) { return sheet(['<div style="display:flex;justify-content:center"><span class="galsil" style="width:150px;height:150px">${jsStr(galaxSVG([0, 'width:150px;height:150px']))}</span></div><h2 style="text-align:center">Vem är det här?</h2><p class="dim" style="text-align:center">Ett hemligt djur som inte går att köpa. Det gömmer sig i någon av kistorna du får när du klarar uppdrag.</p><button class="btn" data-act="close">Jag ska leta!</button>']);
  }
 if (jsEq(a, 'galtest')) { (jsSet(S, 'galNext', true));
-jsHook('save', []);
+save([]);
 return render([true]);
  }
 if (jsEq(a, 'hfood')) { return foodSheet([]);
@@ -11772,7 +11783,7 @@ if (!jsT(id)) { return toast(['Skaffa ett djur först.']);
 while (!jsT(jsGet(jsGet(S, 'trip'), 'home'))) { tripStep([]);
  }
 (jsSet(jsGet(S, 'trip'), 'told', 1));
-jsHook('save', []);
+save([]);
 return go(['home']);
  }
 if (jsEq(a, 'hball')) { close([]);
@@ -11785,7 +11796,7 @@ if (jsEq(a, 'hpick')) { return petPick([]);
  }
 if (jsEq(a, 'hlight')) { dynamic g;
 (jsSet(S, 'light', jsMod(jsAdd(jsOr(jsGet(S, 'light'), () => 0), 1), jsGet(LIGHTS, 'length'))));
-jsHook('save', []);
+save([]);
 g = $(['hglow']);
 if (jsT(g)) { (jsSet(jsGet(g, 'style'), 'background', jsGet(jsGet(LIGHTS, jsGet(S, 'light')), 1)));
  }
@@ -11806,7 +11817,7 @@ if (jsEq(a, 'train')) { if (jsT(jsGet(hardNow([]), 'length'))) { return startPra
  }
 close([]);
 return jsInvoke(runEvent(['train']), 'then', [((List<dynamic> a$) { (jsSet(S, 'trainDay', jsGet(S, 'dayNo')));
-jsHook('save', []);
+save([]);
 render([]);
  return null; })]);
  }
@@ -11817,12 +11828,12 @@ quizSheet([]);
 return null;
  }
 if (jsEq(a, 'regall')) { (jsSet(S, 'regOpen', true));
-jsHook('save', []);
+save([]);
 return render([true]);
  }
 if (jsEq(a, 'nextweek')) { (jsSet(S, 'dayNo', jsAdd(jsGet(S, 'dayNo'), 7)));
 rollDay([]);
-jsHook('save', []);
+save([]);
 render([true]);
 return sheet(['<h2>En vecka senare …</h2><p class="dim">Ny vecka: Virrvarret är tillbaka på ett nytt ställe${jsStr((jsT(FUEL_ON) ? ', och reservtanken fylls på' : ''))}.</p><button class="btn" data-act="close">OK</button>']);
  }
@@ -11844,7 +11855,7 @@ if (jsEq(a, 'quests')) { return questSheet([]);
  }
 if (jsEq(a, 'bh')) { close([]);
 return playTravel(['worm', 'Vi snurrar genom det svarta hålet …', ((List<dynamic> a$) { (jsSet(S, 'pos', <String, dynamic>{...jsObj(jsOr(jsGet(jsProps('blackHole'), 'to'), () => jsGet(WORLD, 'base')))}));
-jsHook('save', []);
+save([]);
 render([]);
 toast(['Var är vi? Titta på lilla kartan!']);
  return null; })]);
@@ -11883,7 +11894,7 @@ if (jsEq(a, 'obfeed')) { return obFeed([]);
 if (jsEq(a, 'obdone')) { return obDone([]);
  }
 if (jsEq(a, 'obback')) { (jsSet(S, 'obStep', jsMath('max', [0, jsSub(jsGet(S, 'obStep'), 1)])));
-jsHook('save', []);
+save([]);
 return render([]);
  }
 if (jsEq(a, 'howto')) { return howtoSheet([]);
@@ -11931,7 +11942,7 @@ return go(['welcome']);
 if (jsEq(a, 'chest')) { (jsSet(S, 'chest', true));
 (jsSet(S, 'gold', jsAdd(jsGet(S, 'gold'), 40)));
 gainXP([30, 'chest']);
-jsHook('save', []);
+save([]);
 render([]);
 jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { fx(['fx_chest_open', 195, 470, 340]);
 confetti([195, 540, 40]);
@@ -11941,14 +11952,14 @@ return sheet(['<div class="wprize" style="--c:#FFC93C" aria-hidden="true"><i cla
 if (jsEq(a, 'myplanet')) { return sheet(['<h2>${jsStr(esc([jsGet(jsGet(S, 'myplanet'), 'name')]))}</h2><p class="dim">Din egen planet. I den riktiga appen bygger du mark, himmel och väktare här, och familjen kan hälsa på med en kod.</p><button class="btn" data-act="close">OK</button>']);
  }
 if (jsEq(a, 'pkbuy')) { (jsSet(S, 'pak', true));
-jsHook('save', []);
+save([]);
 render([true]);
 return sheet(['<h2>Paketet är öppet</h2><p class="dim">Det här är en simulering, så inget har betalats.</p><button class="btn" data-act="close">OK</button>']);
  }
 if (jsEq(a, 'pkoff')) { (jsSet(S, 'pak', false));
 (jsSet(S, 'pakFree', null));
 (PPG = 'pak');
-jsHook('save', []);
+save([]);
 return render([true]);
  }
 if (jsEq(a, 'pknew')) { (jsSet(PKB, 'seed', jsMath('floor', [jsMul(jsMath('random', []), 1000000000)])));
@@ -11963,20 +11974,20 @@ return render([]);
 if (jsEq(a, 'pkpdf')) { return pkSave([]);
  }
 if (jsEq(a, 'uiswap')) { (jsSet(S, 'ui', (jsT(NUI([])) ? 'old' : 'new')));
-jsHook('save', []);
+save([]);
 return render([true]);
  }
 if (jsEq(a, 'obsay')) { return sayIt([jsOr(jsGet(jsOr($(['obT']), () => <String, dynamic>{}), 'textContent'), () => '')]);
  }
 if (jsEq(a, 'nextday')) { jsSub(jsSet(S, 'dayNo', jsAdd(jsGet(S, 'dayNo'), 1)), 1);
 rollDay([]);
-jsHook('save', []);
+save([]);
 render([true]);
 return sheet(['<h2>God morgon, pilot!</h2><p class="dim">${jsStr((jsT(FUEL_ON) ? 'Tanken är full, nya' : 'Nya'))} uppdrag väntar och speltiden är nollställd.</p><button class="btn" data-act="close">OK</button>']);
  }
 if (jsEq(a, 'rich')) { (jsSet(S, 'gold', jsAdd(jsGet(S, 'gold'), 200)));
 (jsSet(S, 'red', jsAdd(jsGet(S, 'red'), 40)));
-jsHook('save', []);
+save([]);
 return render([true]);
  }
 if (jsEq(a, 'wipeask')) { return sheet(['<h2>Vill du återställa användaren?</h2><p class="dim">Allt för ${jsStr(esc([jsGet(S, 'name')]))} raderas: stjärnor, framsteg, robotar, djur och inställningar för barnet. Spelet börjar om från början. Det går inte att ångra. Anonyma svar som redan finns i databasen ligger kvar.</p><button class="btn" data-act="close">Nej, behåll allt</button><button class="btn" style="background:#B3263A;color:#fff;box-shadow:0 5px 0 #7A1526" data-act="wipe">Ja, radera allt</button>']);
@@ -11991,7 +12002,7 @@ try { jsInvoke(jsHost('localStorage'), 'removeItem', [KEPT]);
 (jsSet(RECENT, 'length', 0));
 (S = blank([]));
 (jsSet(S, 'setup', false));
-jsHook('save', []);
+save([]);
 return go(['welcome']);
  }
 if (jsEq(a, 'firstrun')) { try { jsInvoke(jsHost('localStorage'), 'setItem', [KEPT, jsJSON('stringify', [S])]);
@@ -11999,12 +12010,12 @@ if (jsEq(a, 'firstrun')) { try { jsInvoke(jsHost('localStorage'), 'setItem', [KE
  }
 (S = blank([]));
 (jsSet(S, 'setup', false));
-jsHook('save', []);
+save([]);
 return go(['welcome']);
  }
 if (jsEq(a, 'gameback')) { (S = jsJSON('parse', [keptGame([])]));
 jsInvoke(jsHost('localStorage'), 'removeItem', [KEPT]);
-jsHook('save', []);
+save([]);
 return go(['galaxy']);
  }
 if (jsEq(a, 'reset')) { (S = jsObject('assign', [blank([]), <String, dynamic>{'sample': true, 'setup': true, 'introSeen': true, 'gold': 120, 'xp': 480, 'rankSeen': 2, 'streak': 4}]));
@@ -12020,12 +12031,12 @@ for (final dynamic e1$ in jsIter(<dynamic>['pointerdown', 'keydown'])) { dynamic
  return null; }), true]);
  } }
 jsCall(jsHost('setInterval'), [((List<dynamic> a$) { if ((((jsT(S) && jsT(jsGet(S, 'setup'))) && !jsT(jsGet(jsHost('document'), 'hidden'))) && jsLt(jsSub(jsDate('now', []), ACT), 60000))) { (jsSet(jsGet(S, 'stats'), 'minutesToday', jsAdd(jsGet(jsGet(S, 'stats'), 'minutesToday'), jsDiv(1, 12))));
-jsHook('save', []);
+save([]);
  }
  return null; }), 5000]);
 jsInvoke(jsHost('document'), 'addEventListener', ['visibilitychange', ((List<dynamic> a$) { if (((((jsT(S) && !jsT(jsGet(jsHost('document'), 'hidden'))) && !jsEq(jsGet(S, 'date'), dateNo([]))) && jsT(jsInvoke(<dynamic>['galaxy', 'crew', 'home', 'shop', 'hangar', 'parent'], 'includes', [jsGet(S, 'screen')]))) && !jsT(jsInvoke(jsGet($(['sheet']), 'classList'), 'contains', ['on'])))) { realDay([]);
 rollDay([]);
-jsHook('save', []);
+save([]);
 render([true]);
  }
  return null; })]);
