@@ -14,9 +14,33 @@ abstract class Nd {
   El? parent;
 }
 
-class Tx extends Nd {
+class Tx extends Nd with JsHost {
   Tx(this.data);
   String data;
+  @override
+  dynamic get(String k) => switch (k) {
+    'textContent' || 'data' || 'nodeValue' => data,
+    'nodeType' => 3,
+    'parentNode' || 'parentElement' => parent,
+    _ => null,
+  };
+  @override
+  void set(String k, dynamic v) {
+    data = jsStr(v);
+    final p = parent;
+    if (p != null) p.stage?.textChanged(p);
+  }
+
+  @override
+  dynamic call(String name, List<dynamic> a) {
+    if (name != 'remove') throw UnsupportedError('A text has no $name');
+    final p = parent;
+    if (p == null) return null;
+    p.nodes.remove(this);
+    parent = null;
+    p.stage?.treeChanged(p);
+    return null;
+  }
 }
 
 const voidTags = {'img', 'br', 'input', 'hr', 'meta', 'link'};
@@ -27,7 +51,9 @@ String _entity(String s) => s.contains('&')
         if (n.startsWith('#x')) {
           return String.fromCharCode(int.parse(n.substring(2), radix: 16));
         }
-        if (n.startsWith('#')) return String.fromCharCode(int.parse(n.substring(1)));
+        if (n.startsWith('#')) {
+          return String.fromCharCode(int.parse(n.substring(1)));
+        }
         return const {
               'amp': '&',
               'lt': '<',
@@ -65,7 +91,8 @@ List<Nd> parseHtml(String s) {
       continue;
     }
     if (c == 47) {
-      final gt = s.indexOf('>', lt), name = s.substring(lt + 2, gt).trim().toLowerCase();
+      final gt = s.indexOf('>', lt),
+          name = s.substring(lt + 2, gt).trim().toLowerCase();
       for (var k = stack.length - 1; k > 0; k--) {
         if (stack[k].tag == name) {
           stack.length = k;
@@ -93,7 +120,9 @@ List<Nd> parseHtml(String s) {
         continue;
       }
       final a = p;
-      while (p < s.length && !' \n\t=>'.contains(s[p]) && !(s[p] == '/' && p + 1 < s.length && s[p + 1] == '>')) {
+      while (p < s.length &&
+          !' \n\t=>'.contains(s[p]) &&
+          !(s[p] == '/' && p + 1 < s.length && s[p + 1] == '>')) {
         p++;
       }
       final k = s.substring(a, p).toLowerCase();
@@ -116,13 +145,30 @@ List<Nd> parseHtml(String s) {
     }
     i = p + 1;
     // a paragraph ends when a new block starts
-    if (stack.last.tag == 'p' && const {'p', 'div', 'ul', 'ol', 'h1', 'h2', 'h3', 'table'}.contains(el.tag)) {
+    if (stack.last.tag == 'p' &&
+        const {
+          'p',
+          'div',
+          'ul',
+          'ol',
+          'h1',
+          'h2',
+          'h3',
+          'table',
+        }.contains(el.tag)) {
       stack.removeLast();
     }
-    if (const {'li', 'tr', 'option'}.contains(el.tag) && stack.last.tag == el.tag) stack.removeLast();
+    if (const {'li', 'tr', 'option'}.contains(el.tag) &&
+        stack.last.tag == el.tag) {
+      stack.removeLast();
+    }
     stack.last.addRaw(el);
     final svg = el.isSvg || stack.any((e) => e.tag == 'svg');
-    if (!voidTags.contains(el.tag) && !(selfClose && svg) && !(selfClose && el.tag == 'svg')) stack.add(el);
+    if (!voidTags.contains(el.tag) &&
+        !(selfClose && svg) &&
+        !(selfClose && el.tag == 'svg')) {
+      stack.add(el);
+    }
   }
   final l = List<Nd>.of(root.nodes);
   for (final n in l) {
@@ -158,8 +204,27 @@ class El extends Nd with JsHost {
   bool active = false;
 
   static const _svgTags = {
-    'svg', 'path', 'circle', 'rect', 'g', 'ellipse', 'line', 'polygon', 'polyline', 'text', 'defs', 'stop', //
-    'lineargradient', 'radialgradient', 'image', 'clippath', 'filter', 'fegaussianblur', 'animatemotion', 'tspan', 'use',
+    'svg',
+    'path',
+    'circle',
+    'rect',
+    'g',
+    'ellipse',
+    'line',
+    'polygon',
+    'polyline',
+    'text',
+    'defs',
+    'stop', //
+    'lineargradient',
+    'radialgradient',
+    'image',
+    'clippath',
+    'filter',
+    'fegaussianblur',
+    'animatemotion',
+    'tspan',
+    'use',
   };
   bool get isSvg => _svgTags.contains(tag);
   String get id => attrs['id'] ?? '';
@@ -170,9 +235,8 @@ class El extends Nd with JsHost {
   bool get disabled => attrs.containsKey('disabled');
 
   /// The element's own style="…". The last one set comes last.
-  Map<String, String> get style => _style ??= {
-    for (final d in parseDecls(attrs['style'] ?? '')) d.$1: d.$2,
-  };
+  Map<String, String> get style =>
+      _style ??= {for (final d in parseDecls(attrs['style'] ?? '')) d.$1: d.$2};
   String get styleText =>
       style.entries.map((e) => '${e.key}:${e.value}').join(';');
 
@@ -289,7 +353,8 @@ class El extends Nd with JsHost {
   String get outerHTML {
     final a = [
       for (final e in attrs.entries)
-        if (e.key != 'style') ' ${e.key}="${_esc(e.value).replaceAll('"', '&quot;')}"',
+        if (e.key != 'style')
+          ' ${e.key}="${_esc(e.value).replaceAll('"', '&quot;')}"',
       if (style.isNotEmpty) ' style="${styleText.replaceAll('"', '&quot;')}"',
     ].join();
     return '<$tag$a>${voidTags.contains(tag) ? '' : '$innerHTML</$tag>'}';
@@ -353,6 +418,8 @@ class El extends Nd with JsHost {
         return nodes.firstOrNull;
       case 'children':
         return <dynamic>[...els];
+      case 'nodeType':
+        return 1;
       case 'childNodes':
         return <dynamic>[...nodes];
       case 'parentElement':
@@ -699,8 +766,7 @@ class _ClassObj with JsHost {
       case 'contains':
         return c.contains(jsStr(a[0]));
       case 'toggle':
-        final k = jsStr(a[0]),
-            on = a.length > 1 ? jsT(a[1]) : !c.contains(k);
+        final k = jsStr(a[0]), on = a.length > 1 ? jsT(a[1]) : !c.contains(k);
         put(on ? {...c, k} : c.difference({k}));
         return on;
     }
@@ -714,8 +780,7 @@ class _DataObj with JsHost {
   @override
   dynamic get(String k) => e.attrs['data-${El.kebab(k)}'];
   @override
-  void set(String k, dynamic v) =>
-      e.setAttr('data-${El.kebab(k)}', jsStr(v));
+  void set(String k, dynamic v) => e.setAttr('data-${El.kebab(k)}', jsStr(v));
   @override
   dynamic call(String name, List<dynamic> a) {
     if (name == 'delete') e.setAttr('data-${El.kebab(jsStr(a[0]))}', null);

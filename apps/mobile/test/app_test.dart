@@ -9,9 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sim_core/js.dart';
 import 'package:sim_core/sim_core.dart' as sim;
+import 'package:sim_core/voice.dart' as orbi;
 import 'package:sim_stage/sim_stage.dart';
 import 'package:star_rescue/src/fit.dart';
 import 'package:star_rescue/src/game_view.dart';
+import 'package:star_rescue/src/sound.dart';
 import 'package:star_rescue/src/worksheet_pdf.dart';
 
 /// iPhone 15 and iPhone SE, with the room that iOS keeps free, and a small iPad.
@@ -65,7 +67,7 @@ Future<Game> open(WidgetTester t, String phone, SharedPreferences store) async {
         data: MediaQueryData(size: size, viewPadding: pad, padding: pad),
         child: RepaintBoundary(
           key: screen,
-          child: GameView(store: store, sound: false, onReady: (g) => game = g),
+          child: GameView(store: store, onReady: (g) => game = g),
         ),
       ),
     ),
@@ -154,5 +156,29 @@ void main() {
       expect((i.width, i.height), (1588, 2246));
       await t.pumpWidget(const SizedBox());
     });
+  });
+
+  test('every sound the game asks for is in the app', () async {
+    for (final n in [
+      ...jsIter(jsObject('keys', [orbi.SFX])),
+      'music',
+    ]) {
+      expect(File('assets/sfx/$n.ogg').existsSync(), isTrue, reason: '$n');
+    }
+    final text = await File('assets/voice/index.json').readAsString();
+    final lines = jsonDecode(text) as Map<String, dynamic>;
+    final index = VoiceIndex(lines), packs = <int, Uint8List>{};
+    expect(lines.length, greaterThan(15000));
+    for (final k in lines.keys) {
+      final c = index.find(k)!;
+      final b = packs[c.pack] ??= File(
+        'assets/voice/v${'${c.pack}'.padLeft(3, '0')}.bin',
+      ).readAsBytesSync();
+      // each one is an Ogg file of its own
+      expect(String.fromCharCodes(b, c.at, c.at + 4), 'OggS', reason: k);
+      expect(c.at + c.length, lessThanOrEqualTo(b.length));
+    }
+    expect(index.find('Hur gammal är du?'), isNotNull);
+    expect(index.find('ja'), isNotNull);
   });
 }

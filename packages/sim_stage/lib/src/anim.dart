@@ -11,7 +11,8 @@ import 'dom.dart';
 double _cubic(double x1, double y1, double x2, double y2, double x) {
   if (x <= 0) return 0;
   if (x >= 1) return 1;
-  double f(double a, double b, double t) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+  double f(double a, double b, double t) =>
+      3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
   var lo = 0.0, hi = 1.0, t = x;
   for (var i = 0; i < 24; i++) {
     final v = f(x1, x2, t);
@@ -46,7 +47,15 @@ double ease(String e, double t) {
   final f = parseFns(e);
   if (f.isEmpty) return t;
   final (n, a) = f.first;
-  if (n == 'cubic-bezier') return _cubic(double.parse(a[0]), double.parse(a[1]), double.parse(a[2]), double.parse(a[3]), t);
+  if (n == 'cubic-bezier') {
+    return _cubic(
+      double.parse(a[0]),
+      double.parse(a[1]),
+      double.parse(a[2]),
+      double.parse(a[3]),
+      t,
+    );
+  }
   if (n == 'steps') {
     final k = int.parse(a[0]), how = a.length > 1 ? a[1] : 'jump-end';
     if (t >= 1) return 1;
@@ -62,15 +71,20 @@ double ease(String e, double t) {
 }
 
 final _tok = RegExp(r'#[0-9a-fA-F]{3,8}\b|[+-]?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?');
-String _norm(String v) => v.replaceAllMapped(RegExp(r'#[0-9a-fA-F]{3,8}\b'), (m) {
+String _norm(String v) => v.replaceAllMapped(RegExp(r'#[0-9a-fA-F]{3,8}\b'), (
+  m,
+) {
   final c = parseColor(m[0]!);
   return 'rgba(${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()},${c.a})';
 });
-final _mixCache = <(String, String), (List<String>, List<double>, List<double>)?>{};
+final _mixCache =
+    <(String, String), (List<String>, List<double>, List<double>)?>{};
 
 /// The value between [a] and [b]. Values of a different shape switch halfway.
 String mix(String p, String a, String b, double t) {
-  if (a == b || p == 'background-image' || p == 'background-repeat') return t < .5 ? a : b;
+  if (a == b || p == 'background-image' || p == 'background-repeat') {
+    return t < .5 ? a : b;
+  }
   if (a == b || t == 0) return a;
   if (t == 1) return b;
   if (_mixCache.length > 2000) _mixCache.clear();
@@ -86,7 +100,11 @@ String mix(String p, String a, String b, double t) {
   return s.toString();
 }
 
-(List<String>, List<double>, List<double>)? _shape(String p, String a, String b) {
+(List<String>, List<double>, List<double>)? _shape(
+  String p,
+  String a,
+  String b,
+) {
   if (p == 'transform' || p == 'filter') (a, b) = _align(p, a, b);
   // plain numbers and names of colours get the same form first
   if (const {'translate'}.contains(p)) {
@@ -141,31 +159,68 @@ String mix(String p, String a, String b, double t) {
       return null;
     }
   }
-  if (a.substring(ia).replaceAll(' ', '') != b.substring(ib).replaceAll(' ', '')) return null;
+  if (a.substring(ia).replaceAll(' ', '') !=
+      b.substring(ib).replaceAll(' ', '')) {
+    return null;
+  }
   gaps.add(a.substring(ia));
   return (gaps, x, y);
 }
 
-(List<String>, List<double>, List<double>)? _shape2(String p, String a, String b) => _shape(p.contains('color') ? 'x' : 'x$p', a, b);
+(List<String>, List<double>, List<double>)? _shape2(
+  String p,
+  String a,
+  String b,
+) => _shape(p.contains('color') ? 'x' : 'x$p', a, b);
 String _rgba(String s) {
   final c = parseColor(s);
   return 'rgba(${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()},${c.a})';
 }
 
-const _neutral = {'scale': '1', 'scaleX': '1', 'scaleY': '1', 'brightness': '1', 'saturate': '1', 'opacity': '1', 'contrast': '1'};
+const _neutral = {
+  'scale': '1',
+  'scaleX': '1',
+  'scaleY': '1',
+  'brightness': '1',
+  'saturate': '1',
+  'opacity': '1',
+  'contrast': '1',
+};
 
 /// Gives two lists of functions the same functions in the same order.
 (String, String) _align(String p, String a, String b) {
-  final x = a == 'none' ? <(String, List<String>)>[] : parseFns(a), y = b == 'none' ? <(String, List<String>)>[] : parseFns(b);
+  final x = a == 'none' ? <(String, List<String>)>[] : parseFns(a),
+      y = b == 'none' ? <(String, List<String>)>[] : parseFns(b);
   String zero((String, List<String>) f) {
     final n = f.$1;
     if (n == 'drop-shadow') {
-      return f.$2.map((v) => RegExp(r'^-?[\d.]').hasMatch(v) ? '0px' : (v.startsWith('#') || v.startsWith('rgb') ? _rgba(v).replaceFirst(RegExp(r'[\d.]+\)$'), '0)') : v)).join(' ');
+      return f.$2
+          .map(
+            (v) => RegExp(r'^-?[\d.]').hasMatch(v)
+                ? '0px'
+                : (v.startsWith('#') || v.startsWith('rgb')
+                      ? _rgba(v).replaceFirst(RegExp(r'[\d.]+\)$'), '0)')
+                      : v),
+          )
+          .join(' ');
     }
-    return f.$2.map((_) => _neutral[n] ?? (n.startsWith('rotate') || n.startsWith('skew') || n == 'hue-rotate' ? '0deg' : n.startsWith('translate') || n == 'blur' ? '0px' : '0')).join(',');
+    return f.$2
+        .map(
+          (_) =>
+              _neutral[n] ??
+              (n.startsWith('rotate') ||
+                      n.startsWith('skew') ||
+                      n == 'hue-rotate'
+                  ? '0deg'
+                  : n.startsWith('translate') || n == 'blur'
+                  ? '0px'
+                  : '0'),
+        )
+        .join(',');
   }
 
-  String norm((String, List<String>) f) => f.$1 == 'drop-shadow' ? f.$2.join(' ') : f.$2.join(',');
+  String norm((String, List<String>) f) =>
+      f.$1 == 'drop-shadow' ? f.$2.join(' ') : f.$2.join(',');
   // one argument where the other side has two
   void pad(List<(String, List<String>)> l, List<(String, List<String>)> o) {
     for (var i = 0; i < l.length && i < o.length; i++) {
@@ -205,7 +260,20 @@ const _neutral = {'scale': '1', 'scaleX': '1', 'scaleY': '1', 'brightness': '1',
 }
 
 class Anim with JsHost {
-  Anim(this.el, this.frames, {this.duration = 0, this.delay = 0, this.iterations = 1, this.easing = 'linear', this.direction = 'normal', this.fill = 'none', this.pseudo = '', this.name = '', required this.start, this.each = false});
+  Anim(
+    this.el,
+    this.frames, {
+    this.duration = 0,
+    this.delay = 0,
+    this.iterations = 1,
+    this.easing = 'linear',
+    this.direction = 'normal',
+    this.fill = 'none',
+    this.pseudo = '',
+    this.name = '',
+    required this.start,
+    this.each = false,
+  });
   final El el;
   final List<KeyFrame> frames;
   double duration, delay, iterations, start;
@@ -234,14 +302,23 @@ class Anim with JsHost {
     double p;
     int k;
     if (t >= end || duration <= 0) {
-      if (fill != 'forwards' && fill != 'both' && (done || now - start - delay >= end)) return null;
+      if (fill != 'forwards' &&
+          fill != 'both' &&
+          (done || now - start - delay >= end)) {
+        return null;
+      }
       k = iterations.isFinite ? math.max(0, iterations.ceil() - 1) : 0;
-      p = iterations.isFinite && iterations != iterations.floorToDouble() ? iterations - iterations.floorToDouble() : 1;
+      p = iterations.isFinite && iterations != iterations.floorToDouble()
+          ? iterations - iterations.floorToDouble()
+          : 1;
     } else {
       k = (t / duration).floor();
       p = t / duration - k;
     }
-    final back = direction == 'reverse' || direction == 'alternate' && k.isOdd || direction == 'alternate-reverse' && k.isEven;
+    final back =
+        direction == 'reverse' ||
+        direction == 'alternate' && k.isOdd ||
+        direction == 'alternate-reverse' && k.isEven;
     if (back) p = 1 - p;
     if (!each) p = ease(easing, p);
     return values(p, base);
@@ -278,7 +355,11 @@ class Anim with JsHost {
 
   static String initial(String n) => switch (n) {
     'opacity' || 'scale' => '1',
-    'transform' || 'filter' || 'translate' || 'rotate' || 'box-shadow' => 'none',
+    'transform' ||
+    'filter' ||
+    'translate' ||
+    'rotate' ||
+    'box-shadow' => 'none',
     'background-image' => 'none',
     'background-repeat' => 'repeat',
     'background-position' => '0% 0%',
@@ -292,7 +373,11 @@ class Anim with JsHost {
   void finish() {
     if (done) return;
     done = true;
-    if (onfinish != null) jsCall(onfinish, [<String, dynamic>{'target': this}]);
+    if (onfinish != null) {
+      jsCall(onfinish, [
+        <String, dynamic>{'target': this},
+      ]);
+    }
     for (final f in _wait) {
       jsCall(f, [this]);
     }
@@ -302,7 +387,12 @@ class Anim with JsHost {
   dynamic get(String k) => switch (k) {
     'onfinish' => onfinish,
     'finished' => _Fin(this),
-    'playState' => done ? 'finished' : paused != null ? 'paused' : 'running',
+    'playState' =>
+      done
+          ? 'finished'
+          : paused != null
+          ? 'paused'
+          : 'running',
     'currentTime' => (paused ?? el.stage?.now ?? start) - start,
     _ => null,
   };

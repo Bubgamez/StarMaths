@@ -10,9 +10,30 @@ import 'images.dart';
 import 'layout.dart';
 
 const svgHints = {
-  'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'stroke-dashoffset', 'opacity', //
-  'font-size', 'font-family', 'font-weight', 'text-anchor', 'fill-opacity', 'stroke-opacity', 'fill-rule', 'display', 'visibility', 'color',
-  'stop-color', 'stop-opacity', 'letter-spacing', 'paint-order', 'clip-path', 'filter',
+  'fill',
+  'stroke',
+  'stroke-width',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'opacity', //
+  'font-size',
+  'font-family',
+  'font-weight',
+  'text-anchor',
+  'fill-opacity',
+  'stroke-opacity',
+  'fill-rule',
+  'display',
+  'visibility',
+  'color',
+  'stop-color',
+  'stop-opacity',
+  'letter-spacing',
+  'paint-order',
+  'clip-path',
+  'filter',
 };
 
 Map<String, String> svgAttrs(El e) => {
@@ -78,7 +99,11 @@ ui.Path parsePath(String d) {
     if (RegExp('[a-zA-Z]').hasMatch(c)) {
       i++;
     } else {
-      c = last == 'M' ? 'L' : last == 'm' ? 'l' : last;
+      c = last == 'M'
+          ? 'L'
+          : last == 'm'
+          ? 'l'
+          : last;
       if (c.isEmpty) break;
     }
     final rel = c == c.toLowerCase(), bx = rel ? x : 0, by = rel ? y : 0;
@@ -107,7 +132,9 @@ ui.Path parsePath(String d) {
         y = by + n();
         p.cubicTo(a, b, cx, cy, x, y);
       case 'S':
-        final l = last.toUpperCase(), a = l == 'C' || l == 'S' ? 2 * x - cx : x, b = l == 'C' || l == 'S' ? 2 * y - cy : y;
+        final l = last.toUpperCase(),
+            a = l == 'C' || l == 'S' ? 2 * x - cx : x,
+            b = l == 'C' || l == 'S' ? 2 * y - cy : y;
         cx = bx + n();
         cy = by + n();
         x = bx + n();
@@ -127,10 +154,20 @@ ui.Path parsePath(String d) {
         y = by + n();
         p.quadraticBezierTo(cx, cy, x, y);
       case 'A':
-        final rx = n().abs(), ry = n().abs(), rot = n(), large = flag(), sweep = flag();
+        final rx = n().abs(),
+            ry = n().abs(),
+            rot = n(),
+            large = flag(),
+            sweep = flag();
         x = bx + n();
         y = by + n();
-        p.arcToPoint(ui.Offset(x, y), radius: ui.Radius.elliptical(rx, ry), rotation: rot, largeArc: large, clockwise: sweep);
+        p.arcToPoint(
+          ui.Offset(x, y),
+          radius: ui.Radius.elliptical(rx, ry),
+          rotation: rot,
+          largeArc: large,
+          clockwise: sweep,
+        );
       case 'Z':
         p.close();
         x = sx;
@@ -151,7 +188,12 @@ ui.Path dashed(ui.Path p, List<double> dash, double off) {
     var at = -((off % total + total) % total), i = 0;
     while (at < m.length) {
       final e = at + dash[i % dash.length];
-      if (i.isEven && e > 0) out.addPath(m.extractPath(math.max(0, at), math.min(e, m.length)), ui.Offset.zero);
+      if (i.isEven && e > 0) {
+        out.addPath(
+          m.extractPath(math.max(0, at), math.min(e, m.length)),
+          ui.Offset.zero,
+        );
+      }
       at = e;
       i++;
     }
@@ -173,13 +215,30 @@ class SvgPainter {
   }
 
   (Mx, double, double) view(El e, double w, double h) {
-    final v = (e.attrs['viewbox'] ?? '').split(RegExp(r'[ ,]+')).map(double.tryParse).toList();
-    if (v.length != 4 || v.any((x) => x == null) || v[2] == 0 || v[3] == 0) return (Mx.id, w, h);
+    final v = (e.attrs['viewbox'] ?? '')
+        .split(RegExp(r'[ ,]+'))
+        .map(double.tryParse)
+        .toList();
+    if (v.length != 4 || v.any((x) => x == null) || v[2] == 0 || v[3] == 0) {
+      return (Mx.id, w, h);
+    }
     final par = e.attrs['preserveaspectratio'] ?? 'xMidYMid meet';
     var kx = w / v[2]!, ky = h / v[3]!;
-    if (par != 'none') kx = ky = par.contains('slice') ? math.max(kx, ky) : math.min(kx, ky);
-    final fx = par.contains('xMin') ? 0.0 : par.contains('xMax') ? 1.0 : .5, fy = par.contains('YMin') ? 0.0 : par.contains('YMax') ? 1.0 : .5;
-    final dx = par == 'none' ? 0.0 : (w - v[2]! * kx) * fx, dy = par == 'none' ? 0.0 : (h - v[3]! * ky) * fy;
+    if (par != 'none') {
+      kx = ky = par.contains('slice') ? math.max(kx, ky) : math.min(kx, ky);
+    }
+    final fx = par.contains('xMin')
+            ? 0.0
+            : par.contains('xMax')
+            ? 1.0
+            : .5,
+        fy = par.contains('YMin')
+            ? 0.0
+            : par.contains('YMax')
+            ? 1.0
+            : .5;
+    final dx = par == 'none' ? 0.0 : (w - v[2]! * kx) * fx,
+        dy = par == 'none' ? 0.0 : (h - v[3]! * ky) * fy;
     return (Mx(kx, 0, 0, ky, dx - v[0]! * kx, dy - v[1]! * ky), v[2]!, v[3]!);
   }
 
@@ -202,28 +261,54 @@ class SvgPainter {
         return parsePath(e.attrs['d'] ?? '');
       case 'circle':
         final r = a(e, 'r', vw);
-        return r <= 0 ? null : (ui.Path()..addOval(ui.Rect.fromCircle(center: ui.Offset(a(e, 'cx', vw), a(e, 'cy', vh)), radius: r)));
+        return r <= 0
+            ? null
+            : (ui.Path()..addOval(
+                ui.Rect.fromCircle(
+                  center: ui.Offset(a(e, 'cx', vw), a(e, 'cy', vh)),
+                  radius: r,
+                ),
+              ));
       case 'ellipse':
-        return ui.Path()..addOval(ui.Rect.fromCenter(center: ui.Offset(a(e, 'cx', vw), a(e, 'cy', vh)), width: 2 * a(e, 'rx', vw), height: 2 * a(e, 'ry', vh)));
+        return ui.Path()..addOval(
+          ui.Rect.fromCenter(
+            center: ui.Offset(a(e, 'cx', vw), a(e, 'cy', vh)),
+            width: 2 * a(e, 'rx', vw),
+            height: 2 * a(e, 'ry', vh),
+          ),
+        );
       case 'rect':
         final w = a(e, 'width', vw), h = a(e, 'height', vh);
         if (w <= 0 || h <= 0) return null;
         final rx = a(e, 'rx', vw, a(e, 'ry', vh)), ry = a(e, 'ry', vh, rx);
-        return ui.Path()..addRRect(ui.RRect.fromRectXY(ui.Rect.fromLTWH(a(e, 'x', vw), a(e, 'y', vh), w, h), math.min(rx, w / 2), math.min(ry, h / 2)));
+        return ui.Path()..addRRect(
+          ui.RRect.fromRectXY(
+            ui.Rect.fromLTWH(a(e, 'x', vw), a(e, 'y', vh), w, h),
+            math.min(rx, w / 2),
+            math.min(ry, h / 2),
+          ),
+        );
       case 'line':
         return ui.Path()
           ..moveTo(a(e, 'x1', vw), a(e, 'y1', vh))
           ..lineTo(a(e, 'x2', vw), a(e, 'y2', vh));
       case 'polygon' || 'polyline':
-        final l = _num.allMatches(e.attrs['points'] ?? '').map((m) => double.parse(m[0]!)).toList();
+        final l = _num
+            .allMatches(e.attrs['points'] ?? '')
+            .map((m) => double.parse(m[0]!))
+            .toList();
         if (l.length < 4) return null;
-        return ui.Path()..addPolygon([for (var i = 0; i + 1 < l.length; i += 2) ui.Offset(l[i], l[i + 1])], e.tag == 'polygon');
+        return ui.Path()..addPolygon([
+          for (var i = 0; i + 1 < l.length; i += 2) ui.Offset(l[i], l[i + 1]),
+        ], e.tag == 'polygon');
     }
     return null;
   }
 
   El? _byId(El from, String ref) {
-    final id = ref.substring(ref.indexOf('#') + 1).replaceAll(RegExp('[)"\']'), '');
+    final id = ref
+        .substring(ref.indexOf('#') + 1)
+        .replaceAll(RegExp('[)"\']'), '');
     El? svg = from;
     while (svg?.parent != null && svg!.parent is! RootEl) {
       svg = svg.parent;
@@ -263,28 +348,64 @@ class SvgPainter {
     double v(String k, double or) {
       final s = g.attrs[k];
       if (s == null) return or;
-      return s.endsWith('%') ? double.parse(s.substring(0, s.length - 1)) / 100 : double.parse(s);
+      return s.endsWith('%')
+          ? double.parse(s.substring(0, s.length - 1)) / 100
+          : double.parse(s);
     }
 
     final cols = <ui.Color>[], pos = <double>[];
     for (final s in g.els) {
-      final cs = s.live ?? s.cs, c = parseColor(cs?.raw('stop-color') ?? s.attrs['stop-color'] ?? '#000');
+      final cs = s.live ?? s.cs,
+          c = parseColor(
+            cs?.raw('stop-color') ?? s.attrs['stop-color'] ?? '#000',
+          );
       cols.add(c.withValues(alpha: c.a * (cs?.dbl('stop-opacity', 1) ?? 1)));
-      final o = s.attrs['offset'] ?? '0', t = o.endsWith('%') ? double.parse(o.substring(0, o.length - 1)) / 100 : double.parse(o);
+      final o = s.attrs['offset'] ?? '0',
+          t = o.endsWith('%')
+              ? double.parse(o.substring(0, o.length - 1)) / 100
+              : double.parse(o);
       pos.add(pos.isEmpty ? t : math.max(pos.last, t));
     }
-    if (cols.isEmpty) return ui.Gradient.linear(ui.Offset.zero, const ui.Offset(1, 0), const [ui.Color(0), ui.Color(0)]);
+    if (cols.isEmpty) {
+      return ui.Gradient.linear(ui.Offset.zero, const ui.Offset(1, 0), const [
+        ui.Color(0x00000000),
+        ui.Color(0x00000000),
+      ]);
+    }
     if (cols.length == 1) {
       cols.add(cols[0]);
       pos.add(1);
     }
-    var m = user ? Mx.id : Mx(b.width == 0 ? 1e-6 : b.width, 0, 0, b.height == 0 ? 1e-6 : b.height, b.left, b.top);
+    var m = user
+        ? Mx.id
+        : Mx(
+            b.width == 0 ? 1e-6 : b.width,
+            0,
+            0,
+            b.height == 0 ? 1e-6 : b.height,
+            b.left,
+            b.top,
+          );
     final gt = g.attrs['gradienttransform'];
     if (gt != null) m = m * parseTransform(gt, 1, 1, 16);
     if (g.tag == 'radialgradient') {
-      return ui.Gradient.radial(ui.Offset(v('cx', .5), v('cy', .5)), math.max(1e-6, v('r', .5)), cols, pos, ui.TileMode.clamp, m.m4);
+      return ui.Gradient.radial(
+        ui.Offset(v('cx', .5), v('cy', .5)),
+        math.max(1e-6, v('r', .5)),
+        cols,
+        pos,
+        ui.TileMode.clamp,
+        m.m4,
+      );
     }
-    return ui.Gradient.linear(ui.Offset(v('x1', 0), v('y1', 0)), ui.Offset(v('x2', 1), v('y2', 0)), cols, pos, ui.TileMode.clamp, m.m4);
+    return ui.Gradient.linear(
+      ui.Offset(v('x1', 0), v('y1', 0)),
+      ui.Offset(v('x2', 1), v('y2', 0)),
+      cols,
+      pos,
+      ui.TileMode.clamp,
+      m.m4,
+    );
   }
 
   Mx transformOf(El e, CS cs, double vw, double vh) {
@@ -297,18 +418,31 @@ class SvgPainter {
       var b = ui.Rect.fromLTWH(0, 0, vw, vh);
       if (cs.raw('transform-box') == 'fill-box') b = bounds(e, vw, vh);
       double o(int i, double base, double from) {
-        if (org.length <= i) return org.length == 1 && i == 1 ? from + base / 2 : 0;
+        if (org.length <= i) {
+          return org.length == 1 && i == 1 ? from + base / 2 : 0;
+        }
         final s = org[i];
-        return s == 'center' ? from + base / 2 : s == 'left' || s == 'top' ? from : s == 'right' || s == 'bottom' ? from + base : from + parseLen(s, cs.fontSize).of(base);
+        return s == 'center'
+            ? from + base / 2
+            : s == 'left' || s == 'top'
+            ? from
+            : s == 'right' || s == 'bottom'
+            ? from + base
+            : from + parseLen(s, cs.fontSize).of(base);
       }
 
       final ox = o(0, b.width, b.left), oy = o(1, b.height, b.top);
-      m = Mx.move(ox, oy) * cssTransform(cs, b.width, b.height) * Mx.move(-ox, -oy);
+      m =
+          Mx.move(ox, oy) *
+          cssTransform(cs, b.width, b.height) *
+          Mx.move(-ox, -oy);
     }
     for (final k in e.els) {
       if (k.tag != 'animatemotion') continue;
-      final d = k.attrs['dur'] ?? '1s', dur = double.parse(d.replaceAll('s', '')) * 1000;
-      final t = now() % dur / dur, l = parsePath(k.attrs['path'] ?? '').computeMetrics().toList();
+      final d = k.attrs['dur'] ?? '1s',
+          dur = double.parse(d.replaceAll('s', '')) * 1000;
+      final t = now() % dur / dur,
+          l = parsePath(k.attrs['path'] ?? '').computeMetrics().toList();
       if (l.isEmpty) continue;
       final at = l[0].getTangentForOffset(l[0].length * t);
       if (at != null) m = m * Mx.move(at.position.dx, at.position.dy);
@@ -319,7 +453,14 @@ class SvgPainter {
   ui.Rect bounds(El e, double vw, double vh) {
     final s = shape(e, vw, vh);
     if (s != null) return s.getBounds();
-    if (e.tag == 'image') return ui.Rect.fromLTWH(_a(e, 'x', vw), _a(e, 'y', vh), _a(e, 'width', vw), _a(e, 'height', vh));
+    if (e.tag == 'image') {
+      return ui.Rect.fromLTWH(
+        _a(e, 'x', vw),
+        _a(e, 'y', vh),
+        _a(e, 'width', vw),
+        _a(e, 'height', vh),
+      );
+    }
     ui.Rect? r;
     for (final k in e.els) {
       if (k.tag == 'defs') continue;
@@ -327,8 +468,18 @@ class SvgPainter {
       final cs = k.live;
       if (cs != null && k.attrs['transform'] != null && !cs.hasTransform) {
         final m = parseTransform(k.attrs['transform']!, 0, 0, 16);
-        final p = [m.at(b.left, b.top), m.at(b.right, b.top), m.at(b.left, b.bottom), m.at(b.right, b.bottom)];
-        b = ui.Rect.fromLTRB(p.map((x) => x.$1).reduce(math.min), p.map((x) => x.$2).reduce(math.min), p.map((x) => x.$1).reduce(math.max), p.map((x) => x.$2).reduce(math.max));
+        final p = [
+          m.at(b.left, b.top),
+          m.at(b.right, b.top),
+          m.at(b.left, b.bottom),
+          m.at(b.right, b.bottom),
+        ];
+        b = ui.Rect.fromLTRB(
+          p.map((x) => x.$1).reduce(math.min),
+          p.map((x) => x.$2).reduce(math.min),
+          p.map((x) => x.$1).reduce(math.max),
+          p.map((x) => x.$2).reduce(math.max),
+        );
       }
       r = r == null ? b : r.expandToInclude(b);
     }
@@ -337,7 +488,13 @@ class SvgPainter {
 
   void node(ui.Canvas c, El e, double vw, double vh, El svg) {
     final cs = e.live ?? e.cs;
-    if (cs == null || e.tag == 'defs' || e.tag.endsWith('gradient') || e.tag == 'clippath' || e.tag == 'filter') return;
+    if (cs == null ||
+        e.tag == 'defs' ||
+        e.tag.endsWith('gradient') ||
+        e.tag == 'clippath' ||
+        e.tag == 'filter') {
+      return;
+    }
     if (cs.raw('display') == 'none') return;
     final m = transformOf(e, cs, vw, vh), o = cs.opacity;
     if (o == 0) return;
@@ -359,14 +516,27 @@ class SvgPainter {
     final fl = cs.raw('filter') ?? '';
     if (fl.startsWith('url(')) {
       final f = _byId(e, fl), g = f?.els.firstOrNull;
-      final sd = double.tryParse((g?.attrs['stddeviation'] ?? '0').split(' ').first) ?? 0;
-      c.saveLayer(null, ui.Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: sd, sigmaY: sd, tileMode: ui.TileMode.decal));
+      final sd =
+          double.tryParse((g?.attrs['stddeviation'] ?? '0').split(' ').first) ??
+          0;
+      c.saveLayer(
+        null,
+        ui.Paint()
+          ..imageFilter = ui.ImageFilter.blur(
+            sigmaX: sd,
+            sigmaY: sd,
+            tileMode: ui.TileMode.decal,
+          ),
+      );
       layers++;
     } else if (fl.isNotEmpty && fl != 'none') {
       layers += filterLayers(c, cs, fl, () => _inside(c, e, cs, vw, vh, svg));
     }
     if (o < 1) {
-      c.saveLayer(null, ui.Paint()..color = ui.Color.from(alpha: o, red: 0, green: 0, blue: 0));
+      c.saveLayer(
+        null,
+        ui.Paint()..color = ui.Color.from(alpha: o, red: 0, green: 0, blue: 0),
+      );
       layers++;
     }
     _inside(c, e, cs, vw, vh, svg);
@@ -391,21 +561,42 @@ class SvgPainter {
         c.restore();
         return;
       case 'image':
-        final src = e.attrs['href'] ?? e.attrs['xlink:href'] ?? '', i = images.get(src);
+        final src = e.attrs['href'] ?? e.attrs['xlink:href'] ?? '',
+            i = images.get(src);
         if (i == null) return;
-        final r = ui.Rect.fromLTWH(_a(e, 'x', vw), _a(e, 'y', vh), _a(e, 'width', vw, i.width.toDouble()), _a(e, 'height', vh, i.height.toDouble()));
-        final par = e.attrs['preserveaspectratio'] ?? 'xMidYMid meet', iw = i.width.toDouble(), ih = i.height.toDouble();
+        final r = ui.Rect.fromLTWH(
+          _a(e, 'x', vw),
+          _a(e, 'y', vh),
+          _a(e, 'width', vw, i.width.toDouble()),
+          _a(e, 'height', vh, i.height.toDouble()),
+        );
+        final par = e.attrs['preserveaspectratio'] ?? 'xMidYMid meet',
+            iw = i.width.toDouble(),
+            ih = i.height.toDouble();
         var d = r, s = ui.Rect.fromLTWH(0, 0, iw, ih);
         if (par != 'none') {
           if (par.contains('slice')) {
             final k = math.max(r.width / iw, r.height / ih);
-            s = ui.Rect.fromCenter(center: ui.Offset(iw / 2, ih / 2), width: r.width / k, height: r.height / k);
+            s = ui.Rect.fromCenter(
+              center: ui.Offset(iw / 2, ih / 2),
+              width: r.width / k,
+              height: r.height / k,
+            );
           } else {
             final k = math.min(r.width / iw, r.height / ih);
-            d = ui.Rect.fromCenter(center: r.center, width: iw * k, height: ih * k);
+            d = ui.Rect.fromCenter(
+              center: r.center,
+              width: iw * k,
+              height: ih * k,
+            );
           }
         }
-        c.drawImageRect(i, s, d, ui.Paint()..filterQuality = ui.FilterQuality.medium);
+        c.drawImageRect(
+          i,
+          s,
+          d,
+          ui.Paint()..filterQuality = ui.FilterQuality.medium,
+        );
         return;
       case 'text':
         _text(c, e, cs, vw, vh);
@@ -413,8 +604,12 @@ class SvgPainter {
     }
     final s = shape(e, vw, vh);
     if (s == null) return;
-    s.fillType = cs.raw('fill-rule') == 'evenodd' ? ui.PathFillType.evenOdd : ui.PathFillType.nonZero;
-    final sw = cs.raw('stroke-width') == null ? 1.0 : parseLen(cs.raw('stroke-width')!, cs.fontSize).of(vw);
+    s.fillType = cs.raw('fill-rule') == 'evenodd'
+        ? ui.PathFillType.evenOdd
+        : ui.PathFillType.nonZero;
+    final sw = cs.raw('stroke-width') == null
+        ? 1.0
+        : parseLen(cs.raw('stroke-width')!, cs.fontSize).of(vw);
     void stroke() {
       if (sw <= 0) return;
       final p = _paint(e, cs, 'stroke', s.getBounds);
@@ -422,8 +617,16 @@ class SvgPainter {
       p
         ..style = ui.PaintingStyle.stroke
         ..strokeWidth = sw
-        ..strokeCap = switch (cs.raw('stroke-linecap')) { 'round' => ui.StrokeCap.round, 'square' => ui.StrokeCap.square, _ => ui.StrokeCap.butt }
-        ..strokeJoin = switch (cs.raw('stroke-linejoin')) { 'round' => ui.StrokeJoin.round, 'bevel' => ui.StrokeJoin.bevel, _ => ui.StrokeJoin.miter };
+        ..strokeCap = switch (cs.raw('stroke-linecap')) {
+          'round' => ui.StrokeCap.round,
+          'square' => ui.StrokeCap.square,
+          _ => ui.StrokeCap.butt,
+        }
+        ..strokeJoin = switch (cs.raw('stroke-linejoin')) {
+          'round' => ui.StrokeJoin.round,
+          'bevel' => ui.StrokeJoin.bevel,
+          _ => ui.StrokeJoin.miter,
+        };
       final da = cs.raw('stroke-dasharray');
       if (da == null || da == 'none') {
         c.drawPath(s, p);
@@ -447,26 +650,50 @@ class SvgPainter {
     final t = e.text.replaceAll(RegExp(r'\s+'), ' ').trim();
     if (t.isEmpty || cs.fontSize <= 0) return;
     void draw(ui.Paint paint) {
-      final b = ui.ParagraphBuilder(ui.ParagraphStyle(textDirection: ui.TextDirection.ltr))
-        ..pushStyle(
-          ui.TextStyle(
-            foreground: paint,
-            fontFamily: cs.family,
-            fontFamilyFallback: const ['Nunito', 'Symbols'],
-            fontSize: cs.fontSize,
-            fontWeight: ui.FontWeight.values[(cs.weight ~/ 100 - 1).clamp(0, 8)],
-          ),
-        )
-        ..addText(t);
-      final p = b.build()..layout(const ui.ParagraphConstraints(width: double.infinity));
+      final b =
+          ui.ParagraphBuilder(
+              ui.ParagraphStyle(textDirection: ui.TextDirection.ltr),
+            )
+            ..pushStyle(
+              ui.TextStyle(
+                foreground: paint,
+                fontFamily: cs.family,
+                fontFamilyFallback: const ['Nunito', 'Symbols'],
+                fontSize: cs.fontSize,
+                fontWeight:
+                    ui.FontWeight.values[(cs.weight ~/ 100 - 1).clamp(0, 8)],
+              ),
+            )
+            ..addText(t);
+      final p = b.build()
+        ..layout(const ui.ParagraphConstraints(width: double.infinity));
       final w = p.maxIntrinsicWidth, an = cs.raw('text-anchor');
       var y = _a(e, 'y', vh) - p.alphabeticBaseline;
-      if (e.attrs['dominant-baseline'] == 'central' || e.attrs['dominant-baseline'] == 'middle') y += cs.fontSize * .33;
+      if (e.attrs['dominant-baseline'] == 'central' ||
+          e.attrs['dominant-baseline'] == 'middle') {
+        y += cs.fontSize * .33;
+      }
       p.layout(ui.ParagraphConstraints(width: w + 1));
-      c.drawParagraph(p, ui.Offset(_a(e, 'x', vw) - (an == 'middle' ? w / 2 : an == 'end' ? w : 0), y));
+      c.drawParagraph(
+        p,
+        ui.Offset(
+          _a(e, 'x', vw) -
+              (an == 'middle'
+                  ? w / 2
+                  : an == 'end'
+                  ? w
+                  : 0),
+          y,
+        ),
+      );
     }
 
-    ui.Rect box() => ui.Rect.fromLTWH(_a(e, 'x', vw), _a(e, 'y', vh) - cs.fontSize, t.length * cs.fontSize * .6, cs.fontSize);
+    ui.Rect box() => ui.Rect.fromLTWH(
+      _a(e, 'x', vw),
+      _a(e, 'y', vh) - cs.fontSize,
+      t.length * cs.fontSize * .6,
+      cs.fontSize,
+    );
     final st = _paint(e, cs, 'stroke', box);
     void stroke() {
       if (st == null) return;
@@ -474,7 +701,9 @@ class SvgPainter {
         st
           ..style = ui.PaintingStyle.stroke
           ..strokeJoin = ui.StrokeJoin.round
-          ..strokeWidth = cs.raw('stroke-width') == null ? 1 : parseLen(cs.raw('stroke-width')!, 16).px,
+          ..strokeWidth = cs.raw('stroke-width') == null
+              ? 1
+              : parseLen(cs.raw('stroke-width')!, 16).px,
       );
     }
 
@@ -488,7 +717,9 @@ class SvgPainter {
   /// The element under a point, which is in the coordinates of [e]'s parent.
   El? hit(El e, double x, double y, double vw, double vh) {
     final cs = e.live ?? e.cs;
-    if (cs == null || e.tag == 'defs' || cs.raw('display') == 'none') return null;
+    if (cs == null || e.tag == 'defs' || cs.raw('display') == 'none') {
+      return null;
+    }
     final (px, py) = transformOf(e, cs, vw, vh).inverse.at(x, y);
     if (e.tag == 'g') {
       for (final k in e.els.toList().reversed) {
@@ -498,13 +729,21 @@ class SvgPainter {
       return null;
     }
     if (cs.raw('pointer-events') == 'none') return null;
-    if (e.tag == 'image' || e.tag == 'text') return bounds(e, vw, vh).contains(ui.Offset(px, py)) ? e : null;
+    if (e.tag == 'image' || e.tag == 'text') {
+      return bounds(e, vw, vh).contains(ui.Offset(px, py)) ? e : null;
+    }
     final s = shape(e, vw, vh);
     if (s == null) return null;
     if (cs.raw('fill') != 'none' && s.contains(ui.Offset(px, py))) return e;
-    if (cs.raw('stroke') != null && cs.raw('stroke') != 'none' && s.getBounds().inflate(4).contains(ui.Offset(px, py)) && cs.raw('fill') == 'none') {
+    if (cs.raw('stroke') != null &&
+        cs.raw('stroke') != 'none' &&
+        s.getBounds().inflate(4).contains(ui.Offset(px, py)) &&
+        cs.raw('fill') == 'none') {
       for (final m in s.computeMetrics()) {
-        final r = math.max(4.0, parseLen(cs.raw('stroke-width') ?? '1', 16).px / 2);
+        final r = math.max(
+          4.0,
+          parseLen(cs.raw('stroke-width') ?? '1', 16).px / 2,
+        );
         for (var d = 0.0; d < m.length; d += r) {
           final p = m.getTangentForOffset(d)!.position;
           if ((p - ui.Offset(px, py)).distance <= r) return e;
@@ -518,10 +757,19 @@ class SvgPainter {
 /// transform, translate, rotate, scale and offset-path together.
 Mx cssTransform(CS cs, double w, double h) {
   var m = Mx.id;
-  final tr = cs.raw('translate'), ro = cs.raw('rotate'), sc = cs.raw('scale'), t = cs.raw('transform'), op = cs.raw('offset-path');
+  final tr = cs.raw('translate'),
+      ro = cs.raw('rotate'),
+      sc = cs.raw('scale'),
+      t = cs.raw('transform'),
+      op = cs.raw('offset-path');
   if (tr != null && tr != 'none') {
     final p = words(tr);
-    m = m * Mx.move(parseLen(p[0], cs.fontSize).of(w), p.length > 1 ? parseLen(p[1], cs.fontSize).of(h) : 0);
+    m =
+        m *
+        Mx.move(
+          parseLen(p[0], cs.fontSize).of(w),
+          p.length > 1 ? parseLen(p[1], cs.fontSize).of(h) : 0,
+        );
   }
   if (ro != null && ro != 'none') m = m * Mx.rot(parseAngle(ro));
   if (sc != null && sc != 'none') {
@@ -529,15 +777,23 @@ Mx cssTransform(CS cs, double w, double h) {
     m = m * Mx(x, 0, 0, p.length > 1 ? double.parse(p[1]) : x, 0, 0);
   }
   if (op != null && op.startsWith('path(')) {
-    final d = op.substring(6, op.length - 2), l = parsePath(d).computeMetrics().toList();
+    final d = op.substring(6, op.length - 2),
+        l = parsePath(d).computeMetrics().toList();
     if (l.isNotEmpty) {
-      final k = parseLen(cs.raw('offset-distance') ?? '0', cs.fontSize).of(l[0].length);
+      final k = parseLen(
+        cs.raw('offset-distance') ?? '0',
+        cs.fontSize,
+      ).of(l[0].length);
       final g = l[0].getTangentForOffset(k.clamp(0, l[0].length));
       if (g != null) {
         m = m * Mx.move(g.position.dx - w / 2, g.position.dy - h / 2);
         final r = cs.raw('offset-rotate') ?? 'auto';
         if (r.contains('auto')) m = m * Mx.rot(-g.angle);
-        if (r.contains('deg')) m = m * Mx.rot(parseAngle(words(r).firstWhere((x) => x.contains('deg'))));
+        if (r.contains('deg')) {
+          m =
+              m *
+              Mx.rot(parseAngle(words(r).firstWhere((x) => x.contains('deg'))));
+        }
       }
     }
   }
@@ -564,7 +820,16 @@ List<double>? _colorMatrix(String n, double v, double angle) {
   List<double> sat(double s) => [
     .2126 + .7874 * s, .7152 - .7152 * s, .0722 - .0722 * s, 0, 0, //
     .2126 - .2126 * s, .7152 + .2848 * s, .0722 - .0722 * s, 0, 0, //
-    .2126 - .2126 * s, .7152 - .7152 * s, .0722 + .9278 * s, 0, 0, 0, 0, 0, 1, 0,
+    .2126 - .2126 * s,
+    .7152 - .7152 * s,
+    .0722 + .9278 * s,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
   ];
   switch (n) {
     case 'brightness':
@@ -578,21 +843,68 @@ List<double>? _colorMatrix(String n, double v, double angle) {
       return sat(1 - v.clamp(0, 1));
     case 'invert':
       final k = 1 - 2 * v;
-      return [k, 0, 0, 0, 255 * v, 0, k, 0, 0, 255 * v, 0, 0, k, 0, 255 * v, 0, 0, 0, 1, 0];
+      return [
+        k,
+        0,
+        0,
+        0,
+        255 * v,
+        0,
+        k,
+        0,
+        0,
+        255 * v,
+        0,
+        0,
+        k,
+        0,
+        255 * v,
+        0,
+        0,
+        0,
+        1,
+        0,
+      ];
     case 'opacity':
       return [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, v, 0];
     case 'sepia':
       final k = 1 - v.clamp(0, 1);
       return [
-        .393 + .607 * k, .769 - .769 * k, .189 - .189 * k, 0, 0, .349 - .349 * k, .686 + .314 * k, .168 - .168 * k, 0, 0, //
+        .393 + .607 * k,
+        .769 - .769 * k,
+        .189 - .189 * k,
+        0,
+        0,
+        .349 - .349 * k,
+        .686 + .314 * k,
+        .168 - .168 * k,
+        0,
+        0, //
         .272 - .272 * k, .534 - .534 * k, .131 + .869 * k, 0, 0, 0, 0, 0, 1, 0,
       ];
     case 'hue-rotate':
       final c = math.cos(angle), s = math.sin(angle);
       return [
-        .213 + c * .787 - s * .213, .715 - c * .715 - s * .715, .072 - c * .072 + s * .928, 0, 0, //
-        .213 - c * .213 + s * .143, .715 + c * .285 + s * .140, .072 - c * .072 - s * .283, 0, 0, //
-        .213 - c * .213 - s * .787, .715 - c * .715 + s * .715, .072 + c * .928 + s * .072, 0, 0, 0, 0, 0, 1, 0,
+        .213 + c * .787 - s * .213,
+        .715 - c * .715 - s * .715,
+        .072 - c * .072 + s * .928,
+        0,
+        0, //
+        .213 - c * .213 + s * .143,
+        .715 + c * .285 + s * .140,
+        .072 - c * .072 - s * .283,
+        0,
+        0, //
+        .213 - c * .213 - s * .787,
+        .715 - c * .715 + s * .715,
+        .072 + c * .928 + s * .072,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
       ];
   }
   return null;
@@ -615,19 +927,30 @@ int filterLayers(ui.Canvas c, CS cs, String f, void Function() draw) {
           col = parseColor(w, cs.color);
         }
       }
-      if (l.length > 1 && col.a > 0) shadows.add((l[0], l[1], l.length > 2 ? l[2] : 0, col));
+      if (l.length > 1 && col.a > 0) {
+        shadows.add((l[0], l[1], l.length > 2 ? l[2] : 0, col));
+      }
     } else if (n == 'blur') {
       blur = a.isEmpty ? 0 : parseLen(a[0], cs.fontSize).px;
     } else {
       final s = a.isEmpty ? '1' : a[0];
-      final v = s.endsWith('%') ? double.parse(s.substring(0, s.length - 1)) / 100 : double.tryParse(s) ?? 0;
+      final v = s.endsWith('%')
+          ? double.parse(s.substring(0, s.length - 1)) / 100
+          : double.tryParse(s) ?? 0;
       final x = _colorMatrix(n, v, parseAngle(s));
       if (x != null) m = m == null ? x : _mul(x, m);
     }
   }
   for (final (x, y, r, col) in shadows) {
-    final p = ui.Paint()..colorFilter = ui.ColorFilter.mode(col, ui.BlendMode.srcIn);
-    if (r > 0) p.imageFilter = ui.ImageFilter.blur(sigmaX: r, sigmaY: r, tileMode: ui.TileMode.decal);
+    final p = ui.Paint()
+      ..colorFilter = ui.ColorFilter.mode(col, ui.BlendMode.srcIn);
+    if (r > 0) {
+      p.imageFilter = ui.ImageFilter.blur(
+        sigmaX: r,
+        sigmaY: r,
+        tileMode: ui.TileMode.decal,
+      );
+    }
     c.save();
     c.translate(x, y);
     c.saveLayer(null, p);
@@ -638,7 +961,13 @@ int filterLayers(ui.Canvas c, CS cs, String f, void Function() draw) {
   if (m == null && blur == 0) return 0;
   final p = ui.Paint();
   if (m != null) p.colorFilter = ui.ColorFilter.matrix(m);
-  if (blur > 0) p.imageFilter = ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur, tileMode: ui.TileMode.decal);
+  if (blur > 0) {
+    p.imageFilter = ui.ImageFilter.blur(
+      sigmaX: blur,
+      sigmaY: blur,
+      tileMode: ui.TileMode.decal,
+    );
+  }
   c.saveLayer(null, p);
   return 1;
 }

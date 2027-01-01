@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sim_core/js.dart';
 import 'package:sim_stage/sim_stage.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -15,15 +16,12 @@ import 'worksheet_pdf.dart';
 
 /// The whole game: runs the simulation's script and shows its page.
 class GameView extends StatefulWidget {
-  const GameView({
-    super.key,
-    required this.store,
-    this.sound = true,
-    this.onReady,
-  });
+  const GameView({super.key, required this.store, this.sound, this.onReady});
 
   final SharedPreferences store;
-  final bool sound;
+
+  /// What plays the voice, the effects and the music. Null is a silent game.
+  final JsHost? sound;
 
   /// Gives the running game to a test.
   final void Function(Game game)? onReady;
@@ -63,7 +61,12 @@ class _GameViewState extends State<GameView>
             widget.store.getString(k) ?? '';
       }
     }
-    final g = _game = Game(load: _load, saved: _written, height: height);
+    final g = _game = Game(
+      load: _load,
+      saved: _written,
+      height: height,
+      voice: widget.sound,
+    );
     g.stage
       ..onDirty = _wake
       ..onStore = _saveSoon

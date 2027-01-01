@@ -11,6 +11,8 @@ import 'package:sim_core/js.dart' as js;
 import 'package:sim_core/sim_core.dart' as sim;
 import 'package:sim_stage/sim_stage.dart';
 
+import 'fake_voice.dart';
+
 const _can =
     'button, [data-act], [data-ans], [data-go], [data-mission], [data-cap], '
     'input, select, #gvp, #wv';
@@ -25,14 +27,15 @@ void main() {
       var ms = 1000;
       js.jsNow = () => ms;
       sim.jsRandom = rnd.nextDouble;
-      final save =
-          jsonDecode(File('test/save.json').readAsStringSync())
-              as Map<String, dynamic>;
+      final save = jsonDecode(
+        File('test/save.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       save['age'] = 5 + seed % 5;
       T pick<T>(List<T> l) => l[rnd.nextInt(l.length)];
       final trail = <String>[];
       final errors = <String>[];
       final g = Game(
+        voice: FakeVoice(),
         load: (_) async => throw StateError('no pictures here'),
         saved: seed.isEven ? {} : {'starRescueSim.v2': jsonEncode(save)},
       );
@@ -83,7 +86,9 @@ void main() {
                 sim.startMission([5]);
               case 4:
                 final ms = js.jsGet(sim.S, 'ms');
-                if (ms != null) js.jsSet(ms, 'p', pick(const ['intro', 'clear']));
+                if (ms != null) {
+                  js.jsSet(ms, 'p', pick(const ['intro', 'clear']));
+                }
                 sim.go(['galaxy']);
               default:
                 sim.startMission([rnd.nextInt(5)]);

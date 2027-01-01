@@ -8,7 +8,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sim_core/js.dart' as js;
 import 'package:sim_core/sim_core.dart' as sim;
+import 'package:sim_core/voice.dart' as orbi;
 import 'package:sim_stage/sim_stage.dart';
+
+import 'fake_voice.dart';
 
 int _seed = 7;
 double _random() {
@@ -24,15 +27,20 @@ double _random() {
 }
 
 void main() {
-  final plan =
-      jsonDecode(File(Platform.environment['PLAN']!).readAsStringSync())
-          as Map<String, dynamic>;
+  final plan = jsonDecode(
+    File(Platform.environment['PLAN']!).readAsStringSync(),
+  ) as Map<String, dynamic>;
   testWidgets('shots', (t) async {
     await t.runAsync(() async {
-      for (final (fam, dir) in [('Baloo 2', 'Baloo2'), ('Nunito', 'Nunito'), ('Symbols', 'Symbols')]) {
+      for (final (fam, dir) in [
+        ('Baloo 2', 'Baloo2'),
+        ('Nunito', 'Nunito'),
+        ('Symbols', 'Symbols'),
+      ]) {
         final l = FontLoader(fam);
-        for (final f
-            in Directory('${plan['fonts']}').listSync().whereType<File>()) {
+        for (final f in Directory(
+          '${plan['fonts']}',
+        ).listSync().whereType<File>()) {
           if (f.path.contains(dir)) {
             l.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
           }
@@ -43,7 +51,9 @@ void main() {
       final log = <String>[];
       void oops(Object e, StackTrace s) =>
           log.add('$e\n${'$s'.split('\n').take(8).join('\n')}');
+      final voice = plan['voice'] == null ? null : FakeVoice();
       final g = Game(
+        voice: voice,
         height: double.parse(Platform.environment['HEIGHT'] ?? '844'),
         load: (s) =>
             File('${plan['art']}/${s.replaceFirst('art/', '')}').readAsBytes(),
@@ -72,13 +82,14 @@ void main() {
         } while (w.elapsedMilliseconds < ms);
       }
 
-      El? find(dynamic s) =>
-          g.stage.document.call('querySelector', [s]) as El?;
+      El? find(dynamic s) => g.stage.document.call('querySelector', [s]) as El?;
       for (final s in (plan['steps'] as List).cast<Map<String, dynamic>>()) {
         try {
           if (s['answer'] != null) {
             final right = '${js.jsGet(js.jsGet(sim.T, 'p'), 'ans')}';
-            final l = g.stage.document.call('querySelectorAll', ['.ans[data-ans]']);
+            final l = g.stage.document.call('querySelectorAll', [
+              '.ans[data-ans]',
+            ]);
             for (final e in (l as Iterable).cast<El>()) {
               if (('${js.jsGet(e.get('dataset'), 'ans')}' == right) ==
                   (s['answer'] == 'right')) {
@@ -143,7 +154,9 @@ void main() {
               final r = g.stage.rectOf(e as El);
               log.add(
                 'app rect ${s['rect']} ${e.tag}.${e.get('className')} '
-                '${[for (final k in ['left', 'top', 'width', 'height']) (r[k] as num).toStringAsFixed(1)].join(' ')} '
+                '${[
+                  for (final k in ['left', 'top', 'width', 'height']) (r[k] as num).toStringAsFixed(1),
+                ].join(' ')} '
                 'scroll ${e.get('scrollWidth')}/${e.get('clientWidth')} ${e.get('scrollHeight')}/${e.get('clientHeight')}',
               );
             }
@@ -172,7 +185,15 @@ void main() {
         );
         slow = worst = frames = 0;
       }
-      log.add('S.date ${js.jsGet(sim.S, 'date')} day ${js.jsGet(sim.S, 'dayNo')}');
+      if (voice != null) {
+        for (final l in js.jsIter(js.jsGet(orbi.API, 'log'))) {
+          log.add('app says $l');
+        }
+        log.add('app plays ${voice.effects.join(' ')}');
+      }
+      log.add(
+        'S.date ${js.jsGet(sim.S, 'date')} day ${js.jsGet(sim.S, 'dayNo')}',
+      );
       File('${plan['out']}/log.txt').writeAsStringSync(
         [...log, for (final m in g.images.missing) 'missing $m'].join('\n'),
       );

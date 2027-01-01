@@ -39,19 +39,20 @@ class PagePainter extends CustomPainter {
       oldDelegate.stage != stage || oldDelegate.fit != fit;
 
   @override
-  SemanticsBuilderCallback get semanticsBuilder => (size) => [
-    for (final s in stage.spoken())
-      CustomPainterSemantics(
-        rect: fit.toScreen(s.rect),
-        properties: SemanticsProperties(
-          label: s.text,
-          textDirection: TextDirection.ltr,
-          button: s.button,
-          enabled: s.button ? !s.disabled : null,
-          onTap: s.button && !s.disabled ? () => stage.click(s.el) : null,
-        ),
-      ),
-  ];
+  SemanticsBuilderCallback get semanticsBuilder =>
+      (size) => [
+        for (final s in stage.spoken())
+          CustomPainterSemantics(
+            rect: fit.toScreen(s.rect),
+            properties: SemanticsProperties(
+              label: s.text,
+              textDirection: TextDirection.ltr,
+              button: s.button,
+              enabled: s.button ? !s.disabled : null,
+              onTap: s.button && !s.disabled ? () => stage.click(s.el) : null,
+            ),
+          ),
+      ];
 
   @override
   bool shouldRebuildSemantics(PagePainter oldDelegate) => true;

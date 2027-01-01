@@ -8,10 +8,10 @@ const face = f => { const [, fam, w] = /^(Baloo2|Nunito|Symbols)_(\d+)/.exec(f);
 const browser = async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }), log = []; p.on('pageerror', e => log.push('browser: ' + e.stack.slice(0, 300)));
   await p.route('**/*', r => { const u = new URL(r.request().url()); if (u.host !== 'sim.test') return r.abort(); const q = decodeURIComponent(u.pathname);
-    const f = q === '/' ? plan.sim : q.startsWith('/art/') ? plan.art + q.slice(4) : q.startsWith('/fonts/') ? plan.fonts + q.slice(6) : ''; if (!f || !fs.existsSync(f)) return r.fulfill({ status: 404 });
+    const f = q === '/' ? plan.sim : q.startsWith('/art/') ? plan.art + q.slice(4) : q.startsWith('/audio/') && plan.voice ? plan.voice + q.slice(6) : q.startsWith('/fonts/') ? plan.fonts + q.slice(6) : ''; if (!f || !fs.existsSync(f)) return r.fulfill({ status: 404 });
     if (q === '/') return r.fulfill({ contentType: 'text/html', body: fs.readFileSync(f, 'utf8').replace("\nSD('init'", "\nwindow.__sim = s => eval(s);\nSD('init'").replace('<style>', `<style>${fs.readdirSync(plan.fonts).map(face).join('')}</style><style>`) }); return r.fulfill({ body: fs.readFileSync(f) }); });
   await p.addInitScript(([k, s]) => { let seed = 7; window.__reseed = () => { seed = 7; }; Math.random = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; if (s) localStorage.setItem(k, s); }, [plan.key, plan.save ? JSON.stringify(plan.save) : '']);
-  await p.goto('http://sim.test/');
+  await p.goto('http://sim.test/#nosplash');
   for (const s of plan.steps) {
     try {
       if (s.answer) { await p.evaluate(a => { const T = __sim('T'); [...document.querySelectorAll('.ans[data-ans]')].find(e => (e.dataset.ans === String(T.p.ans)) === (a === 'right')).id = 'theAnswer'; }, s.answer); s.click = '#theAnswer'; }
@@ -26,6 +26,7 @@ const browser = async () => {
     } catch (e) { log.push('browser step ' + JSON.stringify(s) + ' ' + e.message.split('\n')[0]); }
     await p.waitForTimeout(s.wait ?? 300); if (s.shot) await p.screenshot({ path: `${plan.out}/${s.shot}.sim.png` });
   }
+  if (plan.voice) log.push(...await p.evaluate(() => StarAudio.log.map(l => 'sim says ' + l)));
   fs.writeFileSync(plan.out + '/save.json', await p.evaluate(k => localStorage.getItem(k) || 'null', plan.key)); const names = plan.steps.filter(s => s.shot).map(s => s.shot); return { b, p, log, names };
 };
 const [{ b, p, log, names }, err] = await Promise.all([browser(), app]); if (err) console.log(err);

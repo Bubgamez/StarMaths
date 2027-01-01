@@ -23,14 +23,28 @@ class _Fill with JsHost {
   void set(String k, dynamic v) {}
   @override
   dynamic call(String name, List<dynamic> a) {
-    if (name == 'addColorStop') stops.add((jsNum(a[0]).toDouble(), parseColor(jsStr(a[1]))));
-    if (name == 'setTransform' && a[0] is DomMatrix) k = (a[0] as DomMatrix).m.a;
+    if (name == 'addColorStop') {
+      stops.add((jsNum(a[0]).toDouble(), parseColor(jsStr(a[1]))));
+    }
+    if (name == 'setTransform' && a[0] is DomMatrix) {
+      k = (a[0] as DomMatrix).m.a;
+    }
     return null;
   }
 
   ui.Shader get shader => image != null
-      ? ui.ImageShader(image!, ui.TileMode.repeated, ui.TileMode.repeated, Mx(k, 0, 0, k, 0, 0).m4)
-      : ui.Gradient.radial(ui.Offset(x, y), r, [for (final s in stops) s.$2], [for (final s in stops) s.$1]);
+      ? ui.ImageShader(
+          image!,
+          ui.TileMode.repeated,
+          ui.TileMode.repeated,
+          Mx(k, 0, 0, k, 0, 0).m4,
+        )
+      : ui.Gradient.radial(
+          ui.Offset(x, y),
+          r,
+          [for (final s in stops) s.$2],
+          [for (final s in stops) s.$1],
+        );
 }
 
 class DomMatrix with JsHost {
@@ -149,15 +163,26 @@ class Ctx2d with JsHost {
       case 'createPattern':
         return _Fill.pattern(e.stage?.images.peek(jsStr(jsGet(a[0], 'src'))));
       case 'drawImage':
-        final s = a[0], i = s is El && s.tag == 'canvas' ? (s.call('getContext', ['2d']) as Ctx2d).image() : e.stage?.images.peek(jsStr(jsGet(s, 'src'))) ?? (s is PicObj ? s.image : null);
+        final s = a[0],
+            i = s is El && s.tag == 'canvas'
+                ? (s.call('getContext', ['2d']) as Ctx2d).image()
+                : e.stage?.images.peek(jsStr(jsGet(s, 'src'))) ??
+                      (s is PicObj ? s.image : null);
         if (i == null) return null;
         final p = _paint()..filterQuality = ui.FilterQuality.medium;
-        final src = a.length == 9 ? ui.Rect.fromLTWH(n(1), n(2), n(3), n(4)) : ui.Rect.fromLTWH(0, 0, i.width.toDouble(), i.height.toDouble());
+        final src = a.length == 9
+            ? ui.Rect.fromLTWH(n(1), n(2), n(3), n(4))
+            : ui.Rect.fromLTWH(0, 0, i.width.toDouble(), i.height.toDouble());
         final dst = a.length == 9
             ? ui.Rect.fromLTWH(n(5), n(6), n(7), n(8))
             : a.length == 5
             ? ui.Rect.fromLTWH(n(1), n(2), n(3), n(4))
-            : ui.Rect.fromLTWH(n(1), n(2), i.width.toDouble(), i.height.toDouble());
+            : ui.Rect.fromLTWH(
+                n(1),
+                n(2),
+                i.width.toDouble(),
+                i.height.toDouble(),
+              );
         _add((c) => c.drawImageRect(i, src, dst, p));
       case 'getImageData':
         // pixels take time to read: the caller gets them through [pixels]
@@ -166,7 +191,8 @@ class Ctx2d with JsHost {
     return null;
   }
 
-  Future<Uint8List?> pixels() async => (await image()?.toByteData())?.buffer.asUint8List();
+  Future<Uint8List?> pixels() async =>
+      (await image()?.toByteData())?.buffer.asUint8List();
 }
 
 /// new Image()

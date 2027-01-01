@@ -8,10 +8,10 @@ const RESERVED = new Set(`assert break case catch class const continue default d
 const MATH = new Set(['imul', 'tan', 'exp', 'log', 'log2', 'asin', 'acos', 'atan', 'cbrt', 'random', 'floor', 'ceil', 'round', 'abs', 'min', 'max', 'hypot', 'sin', 'cos', 'atan2', 'sqrt', 'PI', 'sign', 'trunc', 'pow']);
 const BIN = { '+': 'jsAdd', '-': 'jsSub', '*': 'jsMul', '/': 'jsDiv', '%': 'jsMod', '**': 'jsPow', '<': 'jsLt', '>': 'jsGt', '<=': 'jsLe', '>=': 'jsGe', '===': 'jsEq', '==': 'jsLoose', in: 'jsIn', '|': 'jsBitOr', '&': 'jsBitAnd', '^': 'jsBitXor', '<<': 'jsShl', '>>': 'jsShr', '>>>': 'jsUshr' };
 // things about the browser that are always the same in the app
-const STUBS = { RM: 'false' };
+export const STUBS = { RM: 'false' };
 // the browser objects that the app has its own versions of (packages/sim_stage)
 const HOST = new Set(['document', 'window', 'localStorage', 'navigator', 'performance', 'innerWidth', 'innerHeight', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'matchMedia', 'addEventListener', 'console', 'speechSynthesis', 'fetch', 'alert', 'confirm', 'encodeURIComponent', 'decodeURIComponent', 'btoa', 'atob', 'queueMicrotask', 'location', 'CSS', 'crypto', 'OBAudio']);
-const HOSTNEW = new Set(['Image', 'DOMMatrix', 'Audio', 'Blob', 'Uint8Array', 'ResizeObserver', 'AudioContext', 'SpeechSynthesisUtterance', 'TextEncoder', 'Intl', 'FileReader', 'PointerEvent', 'Event', 'CustomEvent', 'KeyboardEvent']);
+const HOSTNEW = new Set(['Image', 'MutationObserver', 'DOMMatrix', 'Audio', 'Blob', 'Uint8Array', 'ResizeObserver', 'AudioContext', 'SpeechSynthesisUtterance', 'TextEncoder', 'Intl', 'FileReader', 'PointerEvent', 'Event', 'CustomEvent', 'KeyboardEvent']);
 const BOOL = new Set(['<', '>', '<=', '>=', '===', '!==', '==', '!=', 'in', 'instanceof']);
 
 export function parseSim(html) {

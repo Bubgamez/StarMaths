@@ -25,19 +25,18 @@ String _pack(dynamic p) {
   String s(String k) => sim.jsT(jsGet(p, k)) ? jsStr(jsGet(p, k)) : '';
   final o = jsGet(p, 'o') as List<dynamic>? ?? [];
   return sim.jsJSON('stringify', [
-        <String, dynamic>{
-          'eq': jsStr(jsGet(p, 'eq')),
-          'q': s('q'),
-          'ans': jsStr(jsGet(p, 'ans')),
-          'o': <dynamic>[for (final x in o) jsStr(x)],
-          'hint': s('hint'),
-          'fig': s('fig'),
-          'done': s('done'),
-          'h': jsGet(p, 'h') ?? 0,
-          'L': jsGet(p, 'L'),
-        },
-      ])
-      as String;
+    <String, dynamic>{
+      'eq': jsStr(jsGet(p, 'eq')),
+      'q': s('q'),
+      'ans': jsStr(jsGet(p, 'ans')),
+      'o': <dynamic>[for (final x in o) jsStr(x)],
+      'hint': s('hint'),
+      'fig': s('fig'),
+      'done': s('done'),
+      'h': jsGet(p, 'h') ?? 0,
+      'L': jsGet(p, 'L'),
+    },
+  ]) as String;
 }
 
 void main() {
@@ -79,11 +78,17 @@ void main() {
       if (md5.hex(a + b + v).substring(0, 10) != c[4]) {
         bad++;
         if (shown.length < 6) {
-          shown.add('${c.take(4)}\n  sim ${c.length > 5 ? c[5] : ''}\n  app $a | $v');
+          shown.add(
+            '${c.take(4)}\n  sim ${c.length > 5 ? c[5] : ''}\n  app $a | $v',
+          );
         }
       }
     }
-    expect(bad, 0, reason: '$bad of ${cases.length} differ\n${shown.join('\n')}');
+    expect(
+      bad,
+      0,
+      reason: '$bad of ${cases.length} differ\n${shown.join('\n')}',
+    );
   });
 }
 

@@ -36,7 +36,9 @@ class ImageStore {
     if (!src.startsWith('data:image/svg+xml')) return null;
     return _svg[src] ??= () {
       final c = src.indexOf(','), body = src.substring(c + 1);
-      if (src.substring(0, c).contains('base64')) return utf8.decode(base64.decode(body));
+      if (src.substring(0, c).contains('base64')) {
+        return utf8.decode(base64.decode(body));
+      }
       try {
         return Uri.decodeComponent(body);
       } catch (_) {
@@ -47,7 +49,9 @@ class ImageStore {
 
   ui.Image? get(String src) {
     final i = peek(src);
-    if (i == null && src.isNotEmpty && !src.startsWith('data:image/svg')) fetch(src);
+    if (i == null && src.isNotEmpty && !src.startsWith('data:image/svg')) {
+      fetch(src);
+    }
     return i;
   }
 
@@ -61,8 +65,11 @@ class ImageStore {
       ? Future.value(_ready[src])
       : _busy[src] ??= () async {
           try {
-            final data = src.startsWith('data:') ? base64.decode(src.substring(src.indexOf(',') + 1)) : await load(src);
-            final c = await ui.instantiateImageCodec(data), f = await c.getNextFrame();
+            final data = src.startsWith('data:')
+                ? base64.decode(src.substring(src.indexOf(',') + 1))
+                : await load(src);
+            final c = await ui.instantiateImageCodec(data),
+                f = await c.getNextFrame();
             c.dispose();
             final i = f.image, known = _sizes.containsKey(src);
             _ready[src] = i;

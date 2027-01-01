@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/game_view.dart';
+import 'src/sound.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,16 +25,18 @@ Future<void> main() async {
       );
     }
   });
-  runApp(StarRescueApp(store: await SharedPreferences.getInstance()));
+  final store = await SharedPreferences.getInstance();
+  final sound = Sound(await VoiceIndex.load());
+  unawaited(sound.open());
+  runApp(StarRescueApp(store: store, sound: sound));
 }
 
 class StarRescueApp extends StatelessWidget {
-  const StarRescueApp({super.key, required this.store, this.sound = true});
+  const StarRescueApp({super.key, required this.store, this.sound});
 
   final SharedPreferences store;
 
-  /// Off in tests, where there is nothing to play with.
-  final bool sound;
+  final Sound? sound;
 
   @override
   Widget build(BuildContext context) {

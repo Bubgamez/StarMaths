@@ -48,7 +48,13 @@ class Bx {
     return null;
   }
 
-  bool get holds => kind != Kind.text && (cs.positioned || cs.hasTransform || cs.raw('filter') != null && cs.raw('filter') != 'none' || cs.raw('will-change') == 'transform' || up == null);
+  bool get holds =>
+      kind != Kind.text &&
+      (cs.positioned ||
+          cs.hasTransform ||
+          cs.raw('filter') != null && cs.raw('filter') != 'none' ||
+          cs.raw('will-change') == 'transform' ||
+          up == null);
 
   ui.Offset offsetInParent() {
     var dx = x, dy = y;
@@ -78,7 +84,11 @@ class Layout {
   final ImageStore images;
   final double vh;
 
-  double _pb(Bx b, double cbW, int a, int c) => b.cs.pad(a).of(cbW) + b.cs.pad(c).of(cbW) + b.cs.border(a) + b.cs.border(c);
+  double _pb(Bx b, double cbW, int a, int c) =>
+      b.cs.pad(a).of(cbW) +
+      b.cs.pad(c).of(cbW) +
+      b.cs.border(a) +
+      b.cs.border(c);
   double _mg(Bx b, int side, double cbW) {
     final m = b.cs.margin(side);
     return m.auto ? 0 : m.of(cbW);
@@ -114,7 +124,8 @@ class Layout {
     final a = b.cs.raw('aspect-ratio');
     if (a != null && a != 'auto') {
       final p = a.split('/');
-      return double.parse(p[0].trim()) / (p.length > 1 ? double.parse(p[1].trim()) : 1);
+      return double.parse(p[0].trim()) /
+          (p.length > 1 ? double.parse(p[1].trim()) : 1);
     }
     if (b.kind != Kind.replaced) return null;
     final n = natural(b);
@@ -124,7 +135,8 @@ class Layout {
   /// The size of a picture before the style changes it.
   (double, double)? natural(Bx b) {
     final e = b.el!;
-    double? a(String k) => double.tryParse((e.attrs[k] ?? '').replaceAll('px', ''));
+    double? a(String k) =>
+        double.tryParse((e.attrs[k] ?? '').replaceAll('px', ''));
     switch (e.tag) {
       case 'img':
         final i = images.size(e.attrs['src'] ?? '');
@@ -139,7 +151,10 @@ class Layout {
       case 'svg':
         final w = a('width'), h = a('height');
         if (w != null && h != null) return (w, h);
-        final v = (e.attrs['viewbox'] ?? '').split(RegExp(r'[ ,]+')).map(double.tryParse).toList();
+        final v = (e.attrs['viewbox'] ?? '')
+            .split(RegExp(r'[ ,]+'))
+            .map(double.tryParse)
+            .toList();
         if (v.length == 4 && v[2] != null) {
           final r = v[2]! / v[3]!;
           if (w != null) return (w, w / r);
@@ -160,9 +175,14 @@ class Layout {
     if (e.tag != 'select') return null;
     var w = 0.0;
     for (final o in e.all.where((x) => x.tag == 'option')) {
-      final t = ui.ParagraphBuilder(ui.ParagraphStyle(maxLines: 1))..pushStyle(textStyle(b.cs));
+      final t = ui.ParagraphBuilder(ui.ParagraphStyle(maxLines: 1))
+        ..pushStyle(textStyle(b.cs));
       t.addText(o.text);
-      w = math.max(w, (t.build()..layout(const ui.ParagraphConstraints(width: 1000))).maxIntrinsicWidth);
+      w = math.max(
+        w,
+        (t.build()..layout(const ui.ParagraphConstraints(width: 1000)))
+            .maxIntrinsicWidth,
+      );
     }
     return w + 24;
   }
@@ -173,7 +193,9 @@ class Layout {
 
   /// The width with margins that [b] asks for inside a parent.
   double _ask(Bx b, bool mx) {
-    final m = (b.cs.margin(1).rel ? 0 : _mg(b, 1, 0)) + (b.cs.margin(3).rel ? 0 : _mg(b, 3, 0));
+    final m =
+        (b.cs.margin(1).rel ? 0 : _mg(b, 1, 0)) +
+        (b.cs.margin(3).rel ? 0 : _mg(b, 3, 0));
     return (mx ? maxContent(b) : minContent(b)) + m;
   }
 
@@ -198,10 +220,13 @@ class Layout {
     final ar = b.cs.raw('aspect-ratio'), hl = b.cs.len('height');
     if (ar != null && !hl.auto && !hl.rel) return lim(hl.px * (_ratio(b) ?? 1));
     double c = 0;
-    final items = b.flow.where((k) => k.kind != Kind.text || k.text.trim().isNotEmpty).toList();
+    final items = b.flow
+        .where((k) => k.kind != Kind.text || k.text.trim().isNotEmpty)
+        .toList();
     switch (b.kind) {
       case Kind.flex:
-        final row = !b.cs.str('flex-direction', 'row').startsWith('col'), gap = b.cs.lenZ('column-gap').px;
+        final row = !b.cs.str('flex-direction', 'row').startsWith('col'),
+            gap = b.cs.lenZ('column-gap').px;
         final wrap = b.cs.str('flex-wrap', 'nowrap') != 'nowrap';
         for (final k in items) {
           final bl = k.cs.len('flex-basis');
@@ -209,7 +234,9 @@ class Layout {
           if (row && !bl.auto && !bl.rel && bl.px > 0) a = math.max(a, bl.px);
           c = row && (mx || !wrap) ? c + a : math.max(c, a);
         }
-        if (row && (mx || !wrap) && items.length > 1) c += gap * (items.length - 1);
+        if (row && (mx || !wrap) && items.length > 1) {
+          c += gap * (items.length - 1);
+        }
       case Kind.grid:
         final g = _Grid(this, b, items, null, 0);
         c = g.intrinsic(mx);
@@ -231,10 +258,18 @@ class Layout {
     return lim(c + pb);
   }
 
-  bool _isInline(Bx b) => b.kids.any((k) => k.inlineLevel && !k.cs.abs || k.kind == Kind.text);
+  bool _isInline(Bx b) =>
+      b.kids.any((k) => k.inlineLevel && !k.cs.abs || k.kind == Kind.text);
 
   // ---------------------------------------------------------------- one box
-  void run(Bx b, double cbW, double? cbH, {double? w, double? h, bool fit = false}) {
+  void run(
+    Bx b,
+    double cbW,
+    double? cbH, {
+    double? w,
+    double? h,
+    bool fit = false,
+  }) {
     final key = (cbW, cbH, w, h, fit);
     if (!b.dirty && b._key == key) return;
     if (b.dirty) b._maxC = b._minC = null;
@@ -257,7 +292,15 @@ class Layout {
         ww = _clampW(b, ww, cbW);
       }
       b.w = ww;
-      b.h = specH ?? _clampH(b, r != null ? (ww - pbW) / r + pbH : (n?.$2.abs() ?? cs.fontSize * 1.4) + pbH, cbH);
+      b.h =
+          specH ??
+          _clampH(
+            b,
+            r != null
+                ? (ww - pbW) / r + pbH
+                : (n?.$2.abs() ?? cs.fontSize * 1.4) + pbH,
+            cbH,
+          );
       // a limited height also narrows a picture that has no width of its own
       if (specW == null && specH == null && r != null && n != null) {
         final want = (ww - pbW) / r + pbH;
@@ -273,7 +316,9 @@ class Layout {
     } else if (hasAr && specH != null && r != null) {
       ww = _clampW(b, specH * r, cbW);
     } else if (fit) {
-      final mg = _mg(b, 1, cbW) + _mg(b, 3, cbW), avail = cbW - mg, mc = maxContent(b) + _pctPad(b, cbW);
+      final mg = _mg(b, 1, cbW) + _mg(b, 3, cbW),
+          avail = cbW - mg,
+          mc = maxContent(b) + _pctPad(b, cbW);
       ww = mc <= avail ? mc : math.max(minContent(b) + _pctPad(b, cbW), avail);
       ww = _clampW(b, (ww * 64).ceil() / 64, cbW);
     } else {
@@ -294,10 +339,17 @@ class Layout {
 
     final ch = inner(specH);
     var hh = specH ?? _clampH(b, ch + pbH, cbH);
-    if (specH == null && (hh - ch - pbH).abs() > .01 && (b.kind == Kind.flex || b.kind == Kind.grid)) inner(hh);
+    if (specH == null &&
+        (hh - ch - pbH).abs() > .01 &&
+        (b.kind == Kind.flex || b.kind == Kind.grid)) {
+      inner(hh);
+    }
     b.h = hh;
     // what is written on a button sits in its middle
-    if (b.el?.tag == 'button' && b.kind == Kind.block && b.pseudo.isEmpty && hh - pbH - ch > .01) {
+    if (b.el?.tag == 'button' &&
+        b.kind == Kind.block &&
+        b.pseudo.isEmpty &&
+        hh - pbH - ch > .01) {
       final d = (hh - pbH - ch) / 2;
       b.para?.y += d;
       for (final k in b.flow) {
@@ -310,7 +362,8 @@ class Layout {
 
   double _pctPad(Bx b, double cbW) {
     final c = b.cs;
-    return (c.pad(1).rel ? c.pad(1).of(cbW) - c.pad(1).of(0) : 0) + (c.pad(3).rel ? c.pad(3).of(cbW) - c.pad(3).of(0) : 0);
+    return (c.pad(1).rel ? c.pad(1).of(cbW) - c.pad(1).of(0) : 0) +
+        (c.pad(3).rel ? c.pad(3).of(cbW) - c.pad(3).of(0) : 0);
   }
 
   static final _glyphs = <String, double>{};
@@ -319,7 +372,9 @@ class Layout {
   static double glyphs(CS c) =>
       c.fontSize *
       (_glyphs[c.family] ??= () {
-        final b = ui.ParagraphBuilder(ui.ParagraphStyle(fontFamily: c.family, fontSize: 100))..addText('H');
+        final b = ui.ParagraphBuilder(
+          ui.ParagraphStyle(fontFamily: c.family, fontSize: 100),
+        )..addText('H');
         final p = b.build()..layout(const ui.ParagraphConstraints(width: 1000));
         return p.height / 100;
       }());
@@ -328,9 +383,20 @@ class Layout {
     var r = 0.0, d = 0.0;
     void look(Bx p, double ox, double oy) {
       if (p.para != null) {
-        r = math.max(r, ox + p.para!.x + (p.para!.p.longestLine.isFinite ? p.para!.p.longestLine : 0));
+        r = math.max(
+          r,
+          ox +
+              p.para!.x +
+              (p.para!.p.longestLine.isFinite ? p.para!.p.longestLine : 0),
+        );
         final lh = p.cs.lineHeight;
-        d = math.max(d, oy + p.para!.y + p.para!.p.height + (lh == null ? 0 : math.max(0, (glyphs(p.cs) - lh) / 2)));
+        d = math.max(
+          d,
+          oy +
+              p.para!.y +
+              p.para!.p.height +
+              (lh == null ? 0 : math.max(0, (glyphs(p.cs) - lh) / 2)),
+        );
       }
       for (final k in p.kids) {
         if (k.kind == Kind.text || k.kind == Kind.br) continue;
@@ -346,14 +412,23 @@ class Layout {
     }
 
     look(b, 0, 0);
-    b.scrollW = math.max(b.clientW, r - b.cs.border(3) + (b.cs.scrolls ? b.cs.pad(1).of(cbW) : 0));
-    b.scrollH = math.max(b.clientH, d - b.cs.border(0) + (b.cs.scrolls ? b.cs.pad(2).of(cbW) : 0));
+    b.scrollW = math.max(
+      b.clientW,
+      r - b.cs.border(3) + (b.cs.scrolls ? b.cs.pad(1).of(cbW) : 0),
+    );
+    b.scrollH = math.max(
+      b.clientH,
+      d - b.cs.border(0) + (b.cs.scrolls ? b.cs.pad(2).of(cbW) : 0),
+    );
   }
 
   /// Places everything that is positioned by hand inside [b].
   void _abs(Bx b) {
     if (b.absKids.isEmpty) return;
-    final l = b.cs.border(3), t = b.cs.border(0), cw = b.clientW, ch = b.clientH;
+    final l = b.cs.border(3),
+        t = b.cs.border(0),
+        cw = b.clientW,
+        ch = b.clientH;
     for (final a in b.absKids) {
       placeAbs(b, a, l, t, cw, ch);
       if (b.cs.scrolls || b.cs.clips) {
@@ -364,16 +439,28 @@ class Layout {
   }
 
   void placeAbs(Bx b, Bx a, double l, double t, double cw, double ch) {
-    final cs = a.cs, left = cs.inset(3), right = cs.inset(1), top = cs.inset(0), bottom = cs.inset(2);
-    final ml = _mg(a, 3, cw), mr = _mg(a, 1, cw), mt = _mg(a, 0, cw), mb = _mg(a, 2, cw);
+    final cs = a.cs,
+        left = cs.inset(3),
+        right = cs.inset(1),
+        top = cs.inset(0),
+        bottom = cs.inset(2);
+    final ml = _mg(a, 3, cw),
+        mr = _mg(a, 1, cw),
+        mt = _mg(a, 0, cw),
+        mb = _mg(a, 2, cw);
     double? w = _specW(a, cw), h = _specH(a, cw, ch);
     final lr = !left.auto && !right.auto, tb = !top.auto && !bottom.auto;
     final ar = cs.raw('aspect-ratio') != null;
-    if (w == null && lr && a.kind != Kind.replaced && !(ar && h != null)) w = math.max(0, cw - left.of(cw) - right.of(cw) - ml - mr);
-    if (h == null && tb && a.kind != Kind.replaced && !ar) h = math.max(0, ch - top.of(ch) - bottom.of(ch) - mt - mb);
+    if (w == null && lr && a.kind != Kind.replaced && !(ar && h != null)) {
+      w = math.max(0, cw - left.of(cw) - right.of(cw) - ml - mr);
+    }
+    if (h == null && tb && a.kind != Kind.replaced && !ar) {
+      h = math.max(0, ch - top.of(ch) - bottom.of(ch) - mt - mb);
+    }
     if (w != null) w = _clampW(a, w, cw);
     if (h != null) h = _clampH(a, h, ch);
-    final avail = cw - (left.auto ? 0 : left.of(cw)) - (right.auto ? 0 : right.of(cw));
+    final avail =
+        cw - (left.auto ? 0 : left.of(cw)) - (right.auto ? 0 : right.of(cw));
     if (w == null) {
       // shrink to fit in the room that is left
       if (a.kind == Kind.replaced) {
@@ -397,7 +484,9 @@ class Layout {
     double x, y;
     if (!left.auto) {
       x = l + left.of(cw) + ml;
-      if (lr && cs.margin(3).auto && cs.margin(1).auto) x = l + left.of(cw) + (cw - left.of(cw) - right.of(cw) - a.w) / 2;
+      if (lr && cs.margin(3).auto && cs.margin(1).auto) {
+        x = l + left.of(cw) + (cw - left.of(cw) - right.of(cw) - a.w) / 2;
+      }
     } else if (!right.auto) {
       x = l + cw - right.of(cw) - a.w - mr;
     } else {
@@ -405,7 +494,9 @@ class Layout {
     }
     if (!top.auto) {
       y = t + top.of(ch) + mt;
-      if (tb && cs.margin(0).auto && cs.margin(2).auto) y = t + top.of(ch) + (ch - top.of(ch) - bottom.of(ch) - a.h) / 2;
+      if (tb && cs.margin(0).auto && cs.margin(2).auto) {
+        y = t + top.of(ch) + (ch - top.of(ch) - bottom.of(ch) - a.h) / 2;
+      }
     } else if (!bottom.auto) {
       y = t + ch - bottom.of(ch) - a.h - mb;
     } else {
@@ -420,7 +511,8 @@ class Layout {
 
   // ---------------------------------------------------------------- blocks and text
   double _block(Bx b, double cw, double? ch) {
-    final pl = b.cs.pad(3).of(b.w) + b.cs.border(3), pt = b.cs.pad(0).of(b.w) + b.cs.border(0);
+    final pl = b.cs.pad(3).of(b.w) + b.cs.border(3),
+        pt = b.cs.pad(0).of(b.w) + b.cs.border(0);
     b.para = null;
     for (final k in b.kids) {
       if (k.cs.abs && k.kind != Kind.text) {
@@ -445,8 +537,12 @@ class Layout {
       }
       run(k, cw, ch);
       final mt = _mg(k, 0, cw), mb = _mg(k, 2, cw);
-      y += math.max(last, mt) + (mt < 0 ? math.min(0, mt) + (last > 0 ? 0 : 0) : 0);
-      final ml = k.cs.margin(3), mr = k.cs.margin(1), free = cw - k.w - _mg(k, 3, cw) - _mg(k, 1, cw);
+      y +=
+          math.max(last, mt) +
+          (mt < 0 ? math.min(0, mt) + (last > 0 ? 0 : 0) : 0);
+      final ml = k.cs.margin(3),
+          mr = k.cs.margin(1),
+          free = cw - k.w - _mg(k, 3, cw) - _mg(k, 1, cw);
       var x = _mg(k, 3, cw);
       if (ml.auto && mr.auto) {
         x = math.max(0, free / 2);
@@ -465,20 +561,48 @@ class Layout {
   /// position: relative moves a box without moving the others.
   void _rel(Bx k, double cw, double? ch) {
     if (k.cs.position != 'relative' || k.kind == Kind.text) return;
-    final l = k.cs.inset(3), r = k.cs.inset(1), t = k.cs.inset(0), b = k.cs.inset(2);
-    k.x += !l.auto ? l.of(cw) : !r.auto ? -r.of(cw) : 0;
-    k.y += !t.auto ? t.of(ch ?? 0) : !b.auto ? -b.of(ch ?? 0) : 0;
+    final l = k.cs.inset(3),
+        r = k.cs.inset(1),
+        t = k.cs.inset(0),
+        b = k.cs.inset(2);
+    k.x += !l.auto
+        ? l.of(cw)
+        : !r.auto
+        ? -r.of(cw)
+        : 0;
+    k.y += !t.auto
+        ? t.of(ch ?? 0)
+        : !b.auto
+        ? -b.of(ch ?? 0)
+        : 0;
   }
 
-  static const _wt = {400: ui.FontWeight.w400, 500: ui.FontWeight.w500, 600: ui.FontWeight.w600, 700: ui.FontWeight.w700, 800: ui.FontWeight.w800, 900: ui.FontWeight.w900};
+  static const _wt = {
+    400: ui.FontWeight.w400,
+    500: ui.FontWeight.w500,
+    600: ui.FontWeight.w600,
+    700: ui.FontWeight.w700,
+    800: ui.FontWeight.w800,
+    900: ui.FontWeight.w900,
+  };
 
   static ui.TextStyle textStyle(CS c, {ui.Color? color}) {
-    final lh = c.lineHeight, sh = c.raw('text-shadow'), dec = <ui.TextDecoration>[];
+    final lh = c.lineHeight,
+        sh = c.raw('text-shadow'),
+        dec = <ui.TextDecoration>[];
     for (CS? p = c; p != null; p = p.parent) {
       final d = p.decl['text-decoration'] ?? '';
       if (d.contains('underline')) dec.add(ui.TextDecoration.underline);
       if (d.contains('line-through')) dec.add(ui.TextDecoration.lineThrough);
-      if (const {'block', 'flex', 'grid', 'inline-block', 'inline-flex'}.contains(p.display)) break;
+      if (const {
+        'block',
+        'flex',
+        'grid',
+        'inline-block',
+        'inline-flex',
+      }.contains(p.display)) {
+        break;
+      }
     }
     return ui.TextStyle(
       color: color ?? c.color,
@@ -486,12 +610,16 @@ class Layout {
       fontFamilyFallback: const ['Nunito', 'Symbols'],
       fontSize: math.max(c.fontSize, .01),
       fontWeight: _wt[c.weight] ?? ui.FontWeight.w400,
-      fontStyle: c.raw('font-style') == 'italic' ? ui.FontStyle.italic : ui.FontStyle.normal,
+      fontStyle: c.raw('font-style') == 'italic'
+          ? ui.FontStyle.italic
+          : ui.FontStyle.normal,
       height: lh == null || c.fontSize <= 0 ? null : lh / c.fontSize,
       leadingDistribution: ui.TextLeadingDistribution.even,
       letterSpacing: c.lenZ('letter-spacing').px,
       decoration: dec.isEmpty ? null : ui.TextDecoration.combine(dec),
-      fontFeatures: c.raw('font-variant-numeric') == 'tabular-nums' ? const [ui.FontFeature.tabularFigures()] : null,
+      fontFeatures: c.raw('font-variant-numeric') == 'tabular-nums'
+          ? const [ui.FontFeature.tabularFigures()]
+          : null,
       shadows: sh == null || sh == 'none' ? null : shadowsOf(sh, c),
     );
   }
@@ -509,7 +637,11 @@ class Layout {
               col = parseColor(w, c.color);
             }
           }
-          return ui.Shadow(offset: ui.Offset(l[0], l[1]), blurRadius: l.length > 2 ? l[2] * 1.15 : 0, color: col);
+          return ui.Shadow(
+            offset: ui.Offset(l[0], l[1]),
+            blurRadius: l.length > 2 ? l[2] * 1.15 : 0,
+            color: col,
+          );
         }(),
     ];
   });
@@ -544,7 +676,10 @@ class Layout {
     );
     final text = StringBuffer(), spans = <(Bx, int, int)>[], atoms = <Bx>[];
     var space = true, pending = false; // spaces at the start of a line vanish
-    final anywhere = const {'anywhere', 'break-word'}.contains(cs.raw('overflow-wrap'));
+    final anywhere = const {
+      'anywhere',
+      'break-word',
+    }.contains(cs.raw('overflow-wrap'));
     var atomMax = 0.0;
     void flush(CS c) {
       if (!pending) return;
@@ -616,7 +751,10 @@ class Layout {
             } else {
               run(n, width, null, fit: true);
             }
-            final ml = _mg(n, 3, n.w), mr = _mg(n, 1, n.w), mt = _mg(n, 0, n.w), mb = _mg(n, 2, n.w);
+            final ml = _mg(n, 3, n.w),
+                mr = _mg(n, 1, n.w),
+                mt = _mg(n, 0, n.w),
+                mb = _mg(n, 2, n.w);
             final fw = n.w + ml + mr, fh = n.h + mt + mb;
             atomMax = math.max(atomMax, fw);
             final va = n.cs.raw('vertical-align') ?? 'baseline';
@@ -637,7 +775,13 @@ class Layout {
               base += v.of(n.cs.lineHeight ?? n.cs.fontSize * 1.2);
             }
             // a box that is pushed up or down still has to keep its height
-            pb.addPlaceholder(math.max(0, fw), math.max(0, fh), al, baseline: ui.TextBaseline.alphabetic, baselineOffset: base);
+            pb.addPlaceholder(
+              math.max(0, fw),
+              math.max(0, fh),
+              al,
+              baseline: ui.TextBaseline.alphabetic,
+              baselineOffset: base,
+            );
             atoms.add(n);
             text.write('\uFFFC');
             space = false;
@@ -649,9 +793,15 @@ class Layout {
     final p = pb.build();
     p.layout(const ui.ParagraphConstraints(width: double.infinity));
     final maxW = p.maxIntrinsicWidth;
-    final minW = cs.nowrap ? maxW : math.max(anywhere ? atomMax : p.minIntrinsicWidth, atomMax);
+    final minW = cs.nowrap
+        ? maxW
+        : math.max(anywhere ? atomMax : p.minIntrinsicWidth, atomMax);
     if (!natural && width.isFinite) {
-      final want = over ? width : cs.nowrap ? math.max(width, maxW + .5) : math.max(width, anywhere ? 0 : minW);
+      final want = over
+          ? width
+          : cs.nowrap
+          ? math.max(width, maxW + .5)
+          : math.max(width, anywhere ? 0 : minW);
       p.layout(ui.ParagraphConstraints(width: want + .02));
     } else if (!natural) {
       p.layout(ui.ParagraphConstraints(width: maxW + 1));
@@ -669,7 +819,9 @@ class Layout {
       _rel(a, b.w, b.h);
     }
     for (final (s, from, to) in p.spans) {
-      final l = to > from ? p.p.getBoxesForRange(from, to) : const <ui.TextBox>[];
+      final l = to > from
+          ? p.p.getBoxesForRange(from, to)
+          : const <ui.TextBox>[];
       if (l.isEmpty) {
         s
           ..x = p.x
@@ -692,7 +844,9 @@ class Layout {
 
   /// Where the last line of text in [b] stands, from its top.
   double? lastBaseline(Bx b) {
-    if (b.kind == Kind.replaced || b.cs.clips && b.kind == Kind.block) return null;
+    if (b.kind == Kind.replaced || b.cs.clips && b.kind == Kind.block) {
+      return null;
+    }
     if (b.para != null) {
       final m = b.para!.p.computeLineMetrics();
       if (m.isEmpty || b.para!.text.isEmpty) return null;
@@ -721,17 +875,28 @@ class Layout {
 
   // ---------------------------------------------------------------- flex
   double _flex(Bx b, double cw, double? ch) {
-    final cs = b.cs, dir = cs.str('flex-direction', 'row'), row = !dir.startsWith('col'), rev = dir.endsWith('reverse');
-    final gapM = (row ? cs.lenZ('column-gap') : cs.lenZ('row-gap')).of(row ? cw : ch ?? 0);
-    final gapC = (row ? cs.lenZ('row-gap') : cs.lenZ('column-gap')).of(row ? ch ?? 0 : cw);
+    final cs = b.cs,
+        dir = cs.str('flex-direction', 'row'),
+        row = !dir.startsWith('col'),
+        rev = dir.endsWith('reverse');
+    final gapM = (row ? cs.lenZ('column-gap') : cs.lenZ('row-gap')).of(
+      row ? cw : ch ?? 0,
+    );
+    final gapC = (row ? cs.lenZ('row-gap') : cs.lenZ('column-gap')).of(
+      row ? ch ?? 0 : cw,
+    );
     final wrap = cs.str('flex-wrap', 'nowrap').startsWith('wrap');
-    final ai = cs.str('align-items', 'stretch'), jc = cs.str('justify-content', 'flex-start');
-    final pl = cs.pad(3).of(b.w) + cs.border(3), pt = cs.pad(0).of(b.w) + cs.border(0);
+    final ai = cs.str('align-items', 'stretch'),
+        jc = cs.str('justify-content', 'flex-start');
+    final pl = cs.pad(3).of(b.w) + cs.border(3),
+        pt = cs.pad(0).of(b.w) + cs.border(0);
     final items = [for (final k in b.flow) _Flex(k)];
     if (items.any((i) => i.b.cs.raw('order') != null)) {
       final o = items.indexed.toList()
         ..sort((p, q) {
-          final d = p.$2.b.cs.dbl('order', 0).compareTo(q.$2.b.cs.dbl('order', 0));
+          final d = p.$2.b.cs
+              .dbl('order', 0)
+              .compareTo(q.$2.b.cs.dbl('order', 0));
           return d != 0 ? d : p.$1 - q.$1;
         });
       items.setAll(0, [for (final x in o) x.$2]);
@@ -756,13 +921,29 @@ class Layout {
         ..align = alignOf(k);
       final fb = c.len('flex-basis');
       double? basis;
-      if (!fb.auto && (!fb.rel || main != null)) basis = math.max(fb.of(main ?? 0), _pb(k, cw, row ? 1 : 0, row ? 3 : 2));
+      if (!fb.auto && (!fb.rel || main != null)) {
+        basis = math.max(
+          fb.of(main ?? 0),
+          _pb(k, cw, row ? 1 : 0, row ? 3 : 2),
+        );
+      }
       if (row) {
         basis ??= _specW(k, cw);
-        if (basis == null && k.kind == Kind.replaced || basis == null && c.raw('aspect-ratio') != null) {
-          final sh = ch != null && i.align == 'stretch' && c.len('height').auto && k.kind != Kind.replaced ? ch - i.c0 - i.c1 : null;
+        if (basis == null && k.kind == Kind.replaced ||
+            basis == null && c.raw('aspect-ratio') != null) {
+          final sh =
+              ch != null &&
+                  i.align == 'stretch' &&
+                  c.len('height').auto &&
+                  k.kind != Kind.replaced
+              ? ch - i.c0 - i.c1
+              : null;
           run(k, cw, ch, h: sh);
-          if (k.kind == Kind.replaced || _specH(k, cw, ch) != null || sh != null) basis = k.w;
+          if (k.kind == Kind.replaced ||
+              _specH(k, cw, ch) != null ||
+              sh != null) {
+            basis = k.w;
+          }
         }
         if (basis == null) {
           if (k.dirty) k._maxC = k._minC = null;
@@ -770,13 +951,27 @@ class Layout {
         }
         if (c.len('min-width').auto && !c.clips) {
           // what does not fit on a line is the least it can shrink to
-          i.min = math.min(minContent(k) + _pctPad(k, cw), _specW(k, cw) ?? double.infinity);
+          i.min = math.min(
+            minContent(k) + _pctPad(k, cw),
+            _specW(k, cw) ?? double.infinity,
+          );
         }
         i.base = basis;
         i.hyp = _clampW(k, basis, cw);
       } else {
-        final st = i.align == 'stretch' && !c.margin(1).auto && !c.margin(3).auto && c.len('width').auto;
-        i.w = st && k.kind != Kind.replaced || st && k.kind == Kind.replaced && c.len('height').auto == false && false ? _clampW(k, cw - i.c0 - i.c1, cw) : null;
+        final st =
+            i.align == 'stretch' &&
+            !c.margin(1).auto &&
+            !c.margin(3).auto &&
+            c.len('width').auto;
+        i.w =
+            st && k.kind != Kind.replaced ||
+                st &&
+                    k.kind == Kind.replaced &&
+                    c.len('height').auto == false &&
+                    false
+            ? _clampW(k, cw - i.c0 - i.c1, cw)
+            : null;
         basis ??= _specH(k, cw, ch);
         if (basis == null || c.len('min-height').auto && !c.clips) {
           // the height of its content, which is also the least it can shrink to
@@ -784,7 +979,11 @@ class Layout {
           final own = _specH(k, cw, ch);
           final content = own == null ? k.h : math.min(own, k.h);
           basis ??= k.h;
-          if (!c.clips) i.min = own != null && k.kind != Kind.replaced ? math.min(own, content) : content;
+          if (!c.clips) {
+            i.min = own != null && k.kind != Kind.replaced
+                ? math.min(own, content)
+                : content;
+          }
           if (k.kind == Kind.replaced) i.min = own ?? 0;
           if (!c.len('min-height').auto) i.min = 0;
         }
@@ -840,10 +1039,17 @@ class Layout {
       }
       c = math.max(c, up + down);
       cross.add(c);
-      mainUsed = math.max(mainUsed, l.fold(0.0, (s, i) => s + i.size + i.m0 + i.m1) + gapM * (l.length - 1));
+      mainUsed = math.max(
+        mainUsed,
+        l.fold(0.0, (s, i) => s + i.size + i.m0 + i.m1) + gapM * (l.length - 1),
+      );
     }
     final crossAvail = row ? ch : cw;
-    var used = cross.fold(0.0, (s, c) => s + c) + gapC * math.max(0, lines.length - 1), at = 0.0, between = gapC;
+    var used =
+            cross.fold(0.0, (s, c) => s + c) +
+            gapC * math.max(0, lines.length - 1),
+        at = 0.0,
+        between = gapC;
     if (lines.length == 1 && !wrap && crossAvail != null) {
       cross[0] = crossAvail;
     } else if (crossAvail != null && lines.isNotEmpty) {
@@ -860,7 +1066,10 @@ class Layout {
     }
     for (final (li, l) in lines.indexed) {
       final c = cross[li], m = main ?? mainUsed;
-      var free = m - l.fold(0.0, (s, i) => s + i.size + i.m0 + i.m1) - gapM * (l.length - 1);
+      var free =
+          m -
+          l.fold(0.0, (s, i) => s + i.size + i.m0 + i.m1) -
+          gapM * (l.length - 1);
       final autos = l.fold(0, (s, i) => s + (i.a0 ? 1 : 0) + (i.a1 ? 1 : 0));
       var p = 0.0, g = gapM;
       if (autos > 0 && free > 0) {
@@ -870,7 +1079,12 @@ class Layout {
           if (i.a1) i.m1 += e;
         }
       } else {
-        (p, g) = _spread(rev && jc == 'flex-start' ? 'flex-start' : jc, free, l.length, gapM);
+        (p, g) = _spread(
+          rev && jc == 'flex-start' ? 'flex-start' : jc,
+          free,
+          l.length,
+          gapM,
+        );
       }
       var base = 0.0;
       for (final i in l) {
@@ -879,8 +1093,14 @@ class Layout {
       for (final i in l) {
         final k = i.b, kc = k.cs;
         p += i.m0;
-        final mc0 = kc.margin(row ? 0 : 3).auto, mc1 = kc.margin(row ? 2 : 1).auto;
-        if (row && i.align == 'stretch' && kc.len('height').auto && !mc0 && !mc1 && !(k.kind == Kind.replaced && kc.raw('aspect-ratio') != null)) {
+        final mc0 = kc.margin(row ? 0 : 3).auto,
+            mc1 = kc.margin(row ? 2 : 1).auto;
+        if (row &&
+            i.align == 'stretch' &&
+            kc.len('height').auto &&
+            !mc0 &&
+            !mc1 &&
+            !(k.kind == Kind.replaced && kc.raw('aspect-ratio') != null)) {
           final want = _clampH(k, c - i.c0 - i.c1, ch);
           if ((want - k.h).abs() > .01) run(k, cw, ch, w: i.size, h: want);
           i.cross = k.h;
@@ -911,8 +1131,14 @@ class Layout {
     for (final k in b.kids) {
       if (!k.cs.abs || k.kind == Kind.text) continue;
       run(k, cw, ch, fit: true);
-      final mx = row ? jc : alignOf(k), my = row ? alignOf(k) : jc, hh = ch ?? used;
-      double f(String s, double room) => switch (s) { 'center' || 'space-around' || 'space-evenly' => room / 2, 'flex-end' || 'end' => room, _ => 0 };
+      final mx = row ? jc : alignOf(k),
+          my = row ? alignOf(k) : jc,
+          hh = ch ?? used;
+      double f(String s, double room) => switch (s) {
+        'center' || 'space-around' || 'space-evenly' => room / 2,
+        'flex-end' || 'end' => room,
+        _ => 0,
+      };
       k.sx = pl + f(mx, cw - k.w - _mg(k, 1, cw) - _mg(k, 3, cw));
       k.sy = pt + f(my, hh - k.h - _mg(k, 0, cw) - _mg(k, 2, cw));
     }
@@ -930,15 +1156,20 @@ class Layout {
       case 'space-around':
         return free > 0 ? (free / n / 2, gap + free / n) : (free / 2, gap);
       case 'space-evenly':
-        return free > 0 ? (free / (n + 1), gap + free / (n + 1)) : (free / 2, gap);
+        return free > 0
+            ? (free / (n + 1), gap + free / (n + 1))
+            : (free / 2, gap);
     }
     return (0, gap);
   }
 
   void _resolve(List<_Flex> l, double room, bool row, double cw, double? ch) {
-    final total = l.fold(0.0, (s, i) => s + i.hyp + i.m0 + i.m1), grow = total < room;
+    final total = l.fold(0.0, (s, i) => s + i.hyp + i.m0 + i.m1),
+        grow = total < room;
     for (final i in l) {
-      i.frozen = (grow ? i.grow : i.shrink) == 0 || (grow ? i.base > i.hyp : i.base < i.hyp);
+      i.frozen =
+          (grow ? i.grow : i.shrink) == 0 ||
+          (grow ? i.base > i.hyp : i.base < i.hyp);
       i.size = i.hyp;
     }
     while (l.any((i) => !i.frozen)) {
@@ -955,29 +1186,49 @@ class Layout {
       for (final i in l.where((i) => !i.frozen)) {
         var s = i.base;
         if (free != 0) {
-          s += grow ? free * i.grow / sum : (scaled == 0 ? 0 : free * i.shrink * i.base / scaled);
+          s += grow
+              ? free * i.grow / sum
+              : (scaled == 0 ? 0 : free * i.shrink * i.base / scaled);
         }
-        final c = math.max(i.min, row ? _clampW(i.b, s, cw) : _clampH(i.b, s, ch));
+        final c = math.max(
+          i.min,
+          row ? _clampW(i.b, s, cw) : _clampH(i.b, s, ch),
+        );
         i.viol = c - s;
         viol += i.viol;
         i.size = c;
       }
       for (final i in l.where((i) => !i.frozen)) {
-        if (viol.abs() < 1e-6 || viol > 0 && i.viol > 0 || viol < 0 && i.viol < 0) i.frozen = true;
+        if (viol.abs() < 1e-6 ||
+            viol > 0 && i.viol > 0 ||
+            viol < 0 && i.viol < 0) {
+          i.frozen = true;
+        }
       }
     }
   }
 
   // ---------------------------------------------------------------- grid
   double _grid(Bx b, double cw, double? ch) {
-    final g = _Grid(this, b, b.flow.where((k) => k.kind != Kind.text || k.text.trim().isNotEmpty).toList(), cw, cw);
+    final g = _Grid(
+      this,
+      b,
+      b.flow
+          .where((k) => k.kind != Kind.text || k.text.trim().isNotEmpty)
+          .toList(),
+      cw,
+      cw,
+    );
     return g.place(ch);
   }
 
   // ---------------------------------------------------------------- tables
   List<List<Bx>> _rows(Bx b) => [
     for (final k in b.kids)
-      if (k.cs.display == 'table-row') k.kids.where((c) => c.kind != Kind.text).toList() else if (k.cs.display == 'table-row-group') ..._rows(k),
+      if (k.cs.display == 'table-row')
+        k.kids.where((c) => c.kind != Kind.text).toList()
+      else if (k.cs.display == 'table-row-group')
+        ..._rows(k),
   ];
   Iterable<Bx> _rowBoxes(Bx b) sync* {
     for (final k in b.kids) {
@@ -1003,12 +1254,19 @@ class Layout {
 
   double _table(Bx b, double cw) {
     final (mn, mx) = _tableCols(b);
-    final sumMax = mx.fold(0.0, (a, c) => a + c), sumMin = mn.fold(0.0, (a, c) => a + c);
+    final sumMax = mx.fold(0.0, (a, c) => a + c),
+        sumMin = mn.fold(0.0, (a, c) => a + c);
     final w = [
       for (var i = 0; i < mn.length; i++)
-        sumMax <= cw ? mx[i] + (sumMax == 0 ? 0 : (cw - sumMax) * mx[i] / sumMax) : mn[i] + (sumMax == sumMin ? 0 : (cw - sumMin) * (mx[i] - mn[i]) / (sumMax - sumMin)),
+        sumMax <= cw
+            ? mx[i] + (sumMax == 0 ? 0 : (cw - sumMax) * mx[i] / sumMax)
+            : mn[i] +
+                  (sumMax == sumMin
+                      ? 0
+                      : (cw - sumMin) * (mx[i] - mn[i]) / (sumMax - sumMin)),
     ];
-    final pl = b.cs.pad(3).of(b.w) + b.cs.border(3), pt = b.cs.pad(0).of(b.w) + b.cs.border(0);
+    final pl = b.cs.pad(3).of(b.w) + b.cs.border(3),
+        pt = b.cs.pad(0).of(b.w) + b.cs.border(0);
     var y = pt;
     for (final r in _rowBoxes(b)) {
       final cells = r.kids.where((c) => c.kind != Kind.text).toList();
@@ -1054,7 +1312,19 @@ class Layout {
 class _Flex {
   _Flex(this.b);
   final Bx b;
-  double m0 = 0, m1 = 0, c0 = 0, c1 = 0, grow = 0, shrink = 1, min = 0, base = 0, hyp = 0, size = 0, cross = 0, viol = 0, bl = 0;
+  double m0 = 0,
+      m1 = 0,
+      c0 = 0,
+      c1 = 0,
+      grow = 0,
+      shrink = 1,
+      min = 0,
+      base = 0,
+      hyp = 0,
+      size = 0,
+      cross = 0,
+      viol = 0,
+      bl = 0;
   double? w;
   bool a0 = false, a1 = false, frozen = false;
   String align = '';
@@ -1097,7 +1367,13 @@ class _Grid {
         final a = one(p[0]), z = one(p[1]);
         return _Track(a.max ?? Len.zero, z.max, z.fr);
       }
-      if (s.endsWith('fr')) return _Track(Len.zero, null, double.parse(s.substring(0, s.length - 2)));
+      if (s.endsWith('fr')) {
+        return _Track(
+          Len.zero,
+          null,
+          double.parse(s.substring(0, s.length - 2)),
+        );
+      }
       if (s == 'auto' || s.endsWith('-content')) return _Track(null, null, 0);
       final x = parseLen(s, cs.fontSize);
       return _Track(x, x, 0);
@@ -1105,11 +1381,14 @@ class _Grid {
 
     for (final s in words(t)) {
       if (s.startsWith('repeat(')) {
-        final p = splitTop(s.substring(7, s.length - 1), ','), what = words(p.sublist(1).join(','));
+        final p = splitTop(s.substring(7, s.length - 1), ','),
+            what = words(p.sublist(1).join(','));
         var n = int.tryParse(p[0]);
         if (n == null) {
           final tr = one(what[0]), m = (tr.min ?? Len.zero).of(cw ?? 0);
-          n = cw == null || m <= 0 ? 1 : math.max(1, ((cw + gap) / (m + gap)).floor());
+          n = cw == null || m <= 0
+              ? 1
+              : math.max(1, ((cw + gap) / (m + gap)).floor());
         }
         for (var i = 0; i < n; i++) {
           out.addAll(what.map(one));
@@ -1126,10 +1405,14 @@ class _Grid {
     (int?, int) span(String? v, int n) {
       if (v == null || v == 'auto') return (null, 1);
       final p = v.split('/').map((s) => s.trim()).toList();
-      if (p[0].startsWith('span')) return (null, int.parse(p[0].substring(4).trim()));
+      if (p[0].startsWith('span')) {
+        return (null, int.parse(p[0].substring(4).trim()));
+      }
       final a = int.parse(p[0]), s = a < 0 ? n + 1 + a : a - 1;
       if (p.length < 2) return (s, 1);
-      if (p[1].startsWith('span')) return (s, int.parse(p[1].substring(4).trim()));
+      if (p[1].startsWith('span')) {
+        return (s, int.parse(p[1].substring(4).trim()));
+      }
       final z = int.parse(p[1]), e = z < 0 ? n + 1 + z : z - 1;
       return (s, math.max(1, e - s));
     }
@@ -1169,7 +1452,13 @@ class _Grid {
         }
       }
       cells.add((k, x, y, cs, rs));
-      final ac = _tracks(b.cs.raw('grid-auto-columns') ?? 'auto', null, 0, b.cs), ar = _tracks(b.cs.raw('grid-auto-rows') ?? 'auto', null, 0, b.cs);
+      final ac = _tracks(
+            b.cs.raw('grid-auto-columns') ?? 'auto',
+            null,
+            0,
+            b.cs,
+          ),
+          ar = _tracks(b.cs.raw('grid-auto-rows') ?? 'auto', null, 0, b.cs);
       while (cols.length < x + cs) {
         cols.add(_Track(ac[0].min, ac[0].max, ac[0].fr));
       }
@@ -1202,18 +1491,30 @@ class _Grid {
     // things over several columns
     for (final (k, x, _, cs, _) in cells) {
       if (cs == 1) continue;
-      final have = [for (var i = x; i < x + cs; i++) cols[i].size].fold(0.0, (a, c) => a + c) + gx * (cs - 1);
+      final have =
+          [for (var i = x; i < x + cs; i++) cols[i].size]
+              .fold(0.0, (a, c) => a + c) +
+          gx * (cs - 1);
       s += math.max(0, _askW(k, mx) - have);
     }
     final fr = cols.fold(0.0, (a, t) => a + t.fr);
     if (fr > 0 && cols.length > 1) {
-      final u = cols.fold(0.0, (a, t) => t.fr > 0 ? math.max(a, t.size / t.fr) : a);
+      final u = cols.fold(
+        0.0,
+        (a, t) => t.fr > 0 ? math.max(a, t.size / t.fr) : a,
+      );
       s = cols.fold(0.0, (a, t) => a + (t.fr > 0 ? u * t.fr : t.size));
     }
     return s + gx * math.max(0, cols.length - 1);
   }
 
-  void _size(List<_Track> t, double? room, double gap, double Function(int i, bool mx) ask, bool stretch) {
+  void _size(
+    List<_Track> t,
+    double? room,
+    double gap,
+    double Function(int i, bool mx) ask,
+    bool stretch,
+  ) {
     for (final (i, x) in t.indexed) {
       final fixed = x.max != null && (!x.max!.rel || room != null);
       if (x.fr > 0) {
@@ -1230,7 +1531,10 @@ class _Grid {
     }
     final gaps = gap * math.max(0, t.length - 1);
     if (room == null) {
-      final u = t.indexed.fold(0.0, (a, e) => e.$2.fr > 0 ? math.max(a, ask(e.$1, true) / e.$2.fr) : a);
+      final u = t.indexed.fold(
+        0.0,
+        (a, e) => e.$2.fr > 0 ? math.max(a, ask(e.$1, true) / e.$2.fr) : a,
+      );
       for (final x in t) {
         if (x.fr > 0) x.size = math.max(x.size, u * x.fr);
       }
@@ -1275,8 +1579,11 @@ class _Grid {
   }
 
   double place(double? ch) {
-    final cs = b.cs, pl = cs.pad(3).of(b.w) + cs.border(3), pt = cs.pad(0).of(b.w) + cs.border(0);
-    final jc = cs.str('justify-content', 'normal'), ac = cs.str('align-content', 'normal');
+    final cs = b.cs,
+        pl = cs.pad(3).of(b.w) + cs.border(3),
+        pt = cs.pad(0).of(b.w) + cs.border(0);
+    final jc = cs.str('justify-content', 'normal'),
+        ac = cs.str('align-content', 'normal');
     double widest(int i, bool mx) {
       var c = 0.0;
       for (final (k, x, _, s, _) in cells) {
@@ -1286,7 +1593,9 @@ class _Grid {
     }
 
     _size(cols, w, gx, widest, jc == 'normal' || jc == 'stretch');
-    final usedW = cols.fold(0.0, (a, t) => a + t.size) + gx * math.max(0, cols.length - 1);
+    final usedW =
+        cols.fold(0.0, (a, t) => a + t.size) +
+        gx * math.max(0, cols.length - 1);
     final (x0, hx) = l._spread(jc, w - usedW, cols.length, gx);
     final cx = <double>[];
     var p = x0;
@@ -1308,8 +1617,15 @@ class _Grid {
     final nat = <Bx, double>{};
     for (final (k, x, _, s, _) in cells) {
       final cwid = wOf(x, s), auto = k.cs.len('width').auto;
-      final st = auto && (ju(k) == 'stretch' || ju(k) == 'normal') && k.kind != Kind.replaced && !k.cs.margin(1).auto && !k.cs.margin(3).auto;
-      final ww = st ? l._clampW(k, cwid - l._mg(k, 1, cwid) - l._mg(k, 3, cwid), cwid) : null;
+      final st =
+          auto &&
+          (ju(k) == 'stretch' || ju(k) == 'normal') &&
+          k.kind != Kind.replaced &&
+          !k.cs.margin(1).auto &&
+          !k.cs.margin(3).auto;
+      final ww = st
+          ? l._clampW(k, cwid - l._mg(k, 1, cwid) - l._mg(k, 3, cwid), cwid)
+          : null;
       l.run(k, cwid, null, w: ww, fit: ww == null);
       nat[k] = k.h + l._mg(k, 0, cwid) + l._mg(k, 2, cwid);
     }
@@ -1324,15 +1640,27 @@ class _Grid {
     _size(rows, ch, gy, tall, ac == 'normal' || ac == 'stretch');
     // no row gets lower than what is in it
     for (final (i, t) in rows.indexed) {
-      if (t.fr > 0 && ch != null) t.size = math.max(t.size, rows.length == 1 ? 0 : math.min(tall(i, true), t.size));
+      if (t.fr > 0 && ch != null) {
+        t.size = math.max(
+          t.size,
+          rows.length == 1 ? 0 : math.min(tall(i, true), t.size),
+        );
+      }
     }
     for (final (k, _, y, _, s) in cells) {
       if (s == 1) continue;
-      final have = [for (var i = y; i < y + s; i++) rows[i].size].fold(0.0, (a, c) => a + c) + gy * (s - 1);
+      final have =
+          [for (var i = y; i < y + s; i++) rows[i].size]
+              .fold(0.0, (a, c) => a + c) +
+          gy * (s - 1);
       if (nat[k]! > have) rows[y + s - 1].size += nat[k]! - have;
     }
-    final usedH = rows.fold(0.0, (a, t) => a + t.size) + gy * math.max(0, rows.length - 1);
-    final (y0, hy) = ch == null ? (0.0, gy) : l._spread(ac, ch - usedH, rows.length, gy);
+    final usedH =
+        rows.fold(0.0, (a, t) => a + t.size) +
+        gy * math.max(0, rows.length - 1);
+    final (y0, hy) = ch == null
+        ? (0.0, gy)
+        : l._spread(ac, ch - usedH, rows.length, gy);
     final cy = <double>[];
     p = y0;
     for (final t in rows) {
@@ -1340,28 +1668,55 @@ class _Grid {
       p += t.size + hy;
     }
     for (final (k, x, y, sx, sy) in cells) {
-      final cwid = wOf(x, sx), chei = cy[y + sy - 1] + rows[y + sy - 1].size - cy[y];
-      final mt = l._mg(k, 0, cwid), mb = l._mg(k, 2, cwid), ml = l._mg(k, 3, cwid), mr = l._mg(k, 1, cwid);
-      final a = al(k), auto = k.cs.len('height').auto, pct = k.cs.len('height').rel;
-      if (auto && (a == 'stretch' || a == 'normal') && k.kind != Kind.replaced && k.cs.raw('aspect-ratio') == null) {
+      final cwid = wOf(x, sx),
+          chei = cy[y + sy - 1] + rows[y + sy - 1].size - cy[y];
+      final mt = l._mg(k, 0, cwid),
+          mb = l._mg(k, 2, cwid),
+          ml = l._mg(k, 3, cwid),
+          mr = l._mg(k, 1, cwid);
+      final a = al(k),
+          auto = k.cs.len('height').auto,
+          pct = k.cs.len('height').rel;
+      if (auto &&
+          (a == 'stretch' || a == 'normal') &&
+          k.kind != Kind.replaced &&
+          k.cs.raw('aspect-ratio') == null) {
         final hh = l._clampH(k, chei - mt - mb, chei);
         if ((hh - k.h).abs() > .01) l.run(k, cwid, chei, w: k.w, h: hh);
       } else if (pct || k.cs.len('max-height').rel) {
         l.run(k, cwid, chei, w: k.kind == Kind.replaced ? null : k.w);
       }
-      double f(String s, double room, bool m0, bool m1) => m0 && m1 || s == 'center'
+      double f(String s, double room, bool m0, bool m1) =>
+          m0 && m1 || s == 'center'
           ? room / 2
           : m0 || s == 'end' || s == 'flex-end'
           ? room
           : 0;
-      k.x = pl + cx[x] + ml + f(ju(k), cwid - k.w - ml - mr, k.cs.margin(3).auto, k.cs.margin(1).auto);
-      k.y = pt + cy[y] + mt + f(a, chei - k.h - mt - mb, k.cs.margin(0).auto, k.cs.margin(2).auto);
+      k.x =
+          pl +
+          cx[x] +
+          ml +
+          f(
+            ju(k),
+            cwid - k.w - ml - mr,
+            k.cs.margin(3).auto,
+            k.cs.margin(1).auto,
+          );
+      k.y =
+          pt +
+          cy[y] +
+          mt +
+          f(a, chei - k.h - mt - mb, k.cs.margin(0).auto, k.cs.margin(2).auto);
       l._rel(k, cwid, chei);
     }
     for (final k in b.kids) {
       if (k.cs.abs && k.kind != Kind.text) {
         l.run(k, w, ch, fit: true);
-        double f(String s, double room) => s == 'center' ? room / 2 : s == 'end' ? room : 0;
+        double f(String s, double room) => s == 'center'
+            ? room / 2
+            : s == 'end'
+            ? room
+            : 0;
         k.sx = pl + f(ju(k), w - k.w);
         k.sy = pt + f(al(k), (ch ?? usedH) - k.h);
       }

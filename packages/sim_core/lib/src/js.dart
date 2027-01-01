@@ -70,8 +70,9 @@ Future<dynamic> jsNewPromise(List<dynamic> a) {
   return c.future;
 }
 
-Map<String, dynamic> jsNewError(List<dynamic> a) =>
-    <String, dynamic>{'message': jsStr(jsArg(a, 0))};
+Map<String, dynamic> jsNewError(List<dynamic> a) => <String, dynamic>{
+  'message': jsStr(jsArg(a, 0)),
+};
 List<dynamic> jsNewArray(List<dynamic> a) => jsArrayFn(a);
 
 Never jsUnknown(String n) => throw UnsupportedError('$n is not ported');
@@ -119,11 +120,12 @@ num _parse(String s) =>
 String jsStr(dynamic v) => switch (v) {
   null => 'undefined',
   final String s => s,
-  final double d => d.isNaN
-      ? 'NaN'
-      : d.isInfinite
-      ? (d > 0 ? 'Infinity' : '-Infinity')
-      : _n(d).toString(),
+  final double d =>
+    d.isNaN
+        ? 'NaN'
+        : d.isInfinite
+        ? (d > 0 ? 'Infinity' : '-Infinity')
+        : _n(d).toString(),
   final List<dynamic> l => l.map((e) => e == null ? '' : jsStr(e)).join(','),
   final Map<dynamic, dynamic> _ => '[object Object]',
   _ => v.toString(),
@@ -163,11 +165,13 @@ bool _cmp(dynamic a, dynamic b, bool Function(num) f) {
   if (a is String && b is String) return f(a.compareTo(b));
   final x = jsNum(a), y = jsNum(b);
   if (x.isNaN || y.isNaN) return false;
-  return f(x < y
-      ? -1
-      : x > y
-      ? 1
-      : 0);
+  return f(
+    x < y
+        ? -1
+        : x > y
+        ? 1
+        : 0,
+  );
 }
 
 bool jsLt(dynamic a, dynamic b) => _cmp(a, b, (c) => c < 0);
@@ -258,7 +262,9 @@ Iterable<dynamic> _iter(dynamic v) => switch (v) {
   null => throw StateError('undefined is not iterable'),
   final Iterable<dynamic> i => i,
   final String s => s.runes.map(String.fromCharCode),
-  final Map<dynamic, dynamic> m => m.entries.map((e) => <dynamic>[e.key, e.value]),
+  final Map<dynamic, dynamic> m => m.entries.map(
+    (e) => <dynamic>[e.key, e.value],
+  ),
   _ => throw StateError('$v is not iterable'),
 };
 List<dynamic> jsIter(dynamic v) =>
@@ -292,7 +298,9 @@ dynamic jsObject(String f, List<dynamic> a) {
     case 'values':
       return <dynamic>[for (final k in _keys(o)) jsGet(o, k)];
     case 'entries':
-      return <dynamic>[for (final k in _keys(o)) <dynamic>[k, jsGet(o, k)]];
+      return <dynamic>[
+        for (final k in _keys(o)) <dynamic>[k, jsGet(o, k)],
+      ];
     case 'assign':
       for (final x in a.skip(1)) {
         (o as Map<String, dynamic>).addAll(jsObj(x));
@@ -313,11 +321,17 @@ dynamic jsArray(String f, List<dynamic> a) {
       return o is List;
     case 'from':
       final l = o is Map<String, dynamic>
-          ? List<dynamic>.filled(jsNum(o['length']).toInt(), null, growable: true)
+          ? List<dynamic>.filled(
+              jsNum(o['length']).toInt(),
+              null,
+              growable: true,
+            )
           : List<dynamic>.of(_iter(o));
       return a.length < 2
           ? l
-          : <dynamic>[for (var i = 0; i < l.length; i++) jsCall(a[1], [l[i], i])];
+          : <dynamic>[
+              for (var i = 0; i < l.length; i++) jsCall(a[1], [l[i], i]),
+            ];
   }
   throw UnsupportedError('Array.$f');
 }
@@ -334,7 +348,8 @@ num jsParseIntFn(List<dynamic> a) {
 }
 
 num jsParseFloatFn(List<dynamic> a) {
-  final m = RegExp(r'^\s*([+-]?(\d+\.?\d*|\.\d+))').firstMatch(jsStr(jsArg(a, 0)));
+  final m = RegExp(r'^\s*([+-]?(\d+\.?\d*|\.\d+))')
+      .firstMatch(jsStr(jsArg(a, 0)));
   return m == null ? double.nan : _n(_parse(m[1]!));
 }
 
@@ -349,13 +364,21 @@ dynamic jsString(String f, List<dynamic> a) =>
 dynamic jsDate(String f, List<dynamic> a) {
   int n(int i, int other) => i < a.length ? jsNum(a[i]).toInt() : other;
   return f == 'UTC'
-      ? DateTime.utc(n(0, 1970), n(1, 0) + 1, n(2, 1), n(3, 0), n(4, 0), n(5, 0))
-            .millisecondsSinceEpoch
+      ? DateTime.utc(
+          n(0, 1970),
+          n(1, 0) + 1,
+          n(2, 1),
+          n(3, 0),
+          n(4, 0),
+          n(5, 0),
+        ).millisecondsSinceEpoch
       : DateTime.now().millisecondsSinceEpoch;
 }
 
 dynamic jsMath(String f, [List<dynamic>? args]) {
-  if (args == null) return f == 'PI' ? math.pi : (List<dynamic> a) => jsMath(f, a);
+  if (args == null) {
+    return f == 'PI' ? math.pi : (List<dynamic> a) => jsMath(f, a);
+  }
   num x(int i) => jsNum(jsArg(args, i));
   switch (f) {
     case 'random':
@@ -386,7 +409,9 @@ dynamic jsMath(String f, [List<dynamic>? args]) {
       }
       return r;
     case 'hypot':
-      return _n(math.sqrt(args.fold<double>(0, (s, v) => s + jsNum(v) * jsNum(v))));
+      return _n(
+        math.sqrt(args.fold<double>(0, (s, v) => s + jsNum(v) * jsNum(v))),
+      );
     case 'sin':
       return _n(math.sin(x(0)));
     case 'cos':
@@ -410,7 +435,9 @@ dynamic jsMath(String f, [List<dynamic>? args]) {
     case 'cbrt':
       return _n(math.pow(x(0).abs(), 1 / 3) * x(0).sign);
     case 'imul':
-      return (BigInt.from(_i32(x(0))) * BigInt.from(_i32(x(1)))).toSigned(32).toInt();
+      return (BigInt.from(_i32(x(0))) * BigInt.from(_i32(x(1))))
+          .toSigned(32)
+          .toInt();
     case 'sqrt':
       return _n(math.sqrt(x(0)));
     case 'pow':
@@ -424,7 +451,9 @@ Object? _plain(dynamic v) => switch (v) {
     for (final k in _keys(m))
       if (m[k] is! Function && m[k] != null) k: _plain(m[k]),
   },
-  final Iterable<dynamic> l => [for (final x in l) x is Function ? null : _plain(x)],
+  final Iterable<dynamic> l => [
+    for (final x in l) x is Function ? null : _plain(x),
+  ],
   final double d when !d.isFinite => null,
   _ => v,
 };
@@ -438,7 +467,11 @@ dynamic jsJSON(String f, List<dynamic> a) {
 void _visit(Fn f, String k, dynamic v) {
   final x = f([k, v]);
   if (x is Map<String, dynamic>) x.forEach((k, v) => _visit(f, k, v));
-  if (x is List) x.forEach((v) => _visit(f, '', v));
+  if (x is List) {
+    for (final v in x) {
+      _visit(f, '', v);
+    }
+  }
 }
 
 /// Decodes JSON to growable lists and `Map<String, dynamic>`.
@@ -469,15 +502,16 @@ JsMap jsNewMap(List<dynamic> a) {
 
 DateTime jsNewDate(List<dynamic> a) => switch (a.length) {
   0 => DateTime.now(),
-  1 => a[0] is num
-      ? DateTime.fromMillisecondsSinceEpoch(jsNum(a[0]).toInt())
-      : DateTime.parse(jsStr(a[0])),
+  1 =>
+    a[0] is num
+        ? DateTime.fromMillisecondsSinceEpoch(jsNum(a[0]).toInt())
+        : DateTime.parse(jsStr(a[0])),
   _ => DateTime(
-      jsNum(a[0]).toInt(),
-      jsNum(a[1]).toInt() + 1,
-      a.length > 2 ? jsNum(a[2]).toInt() : 1,
-      a.length > 3 ? jsNum(a[3]).toInt() : 0,
-    ),
+    jsNum(a[0]).toInt(),
+    jsNum(a[1]).toInt() + 1,
+    a.length > 2 ? jsNum(a[2]).toInt() : 1,
+    a.length > 3 ? jsNum(a[3]).toInt() : 0,
+  ),
 };
 
 class JsRegExp {
@@ -563,9 +597,13 @@ dynamic jsInvoke(dynamic o, dynamic name, List<dynamic> a, [bool opt = false]) {
         final r = o.then<dynamic>((v) => f == null ? v : jsCall(f, [v]));
         return a.length > 1 ? r.catchError((e) => jsCall(a[1], [e])) : r;
       case 'catch':
-        return o.then<dynamic>((v) => v).catchError((Object e) => jsCall(f, [e]));
+        return o
+            .then<dynamic>((v) => v)
+            .catchError((Object e) => jsCall(f, [e]));
       case 'finally':
-        return o.then<dynamic>((v) => v).whenComplete(() => jsCall(f, const []));
+        return o
+            .then<dynamic>((v) => v)
+            .whenComplete(() => jsCall(f, const []));
     }
   }
   if (name is num) return jsCall(jsGet(o, name), a);
@@ -573,7 +611,9 @@ dynamic jsInvoke(dynamic o, dynamic name, List<dynamic> a, [bool opt = false]) {
     bool t(int i, [dynamic f]) => jsT(jsCall(f ?? a[0], [o[i], i, o]));
     switch (n) {
       case 'map':
-        return <dynamic>[for (var i = 0; i < o.length; i++) jsCall(a[0], [o[i], i, o])];
+        return <dynamic>[
+          for (var i = 0; i < o.length; i++) jsCall(a[0], [o[i], i, o]),
+        ];
       case 'forEach':
         for (var i = 0; i < o.length; i++) {
           jsCall(a[0], [o[i], i, o]);
@@ -642,8 +682,8 @@ dynamic jsInvoke(dynamic o, dynamic name, List<dynamic> a, [bool opt = false]) {
       case 'splice':
         final s = _at(arg(0), o.length, 0),
             c = a.length < 2
-            ? o.length - s
-            : math.max(0, math.min(o.length - s, jsNum(a[1]).toInt())),
+                ? o.length - s
+                : math.max(0, math.min(o.length - s, jsNum(a[1]).toInt())),
             r = List<dynamic>.of(o.getRange(s, s + c));
         o.replaceRange(s, s + c, a.length > 2 ? a.sublist(2) : const []);
         return r;
@@ -671,7 +711,11 @@ dynamic jsInvoke(dynamic o, dynamic name, List<dynamic> a, [bool opt = false]) {
         o.setAll(0, r);
         return o;
       case 'fill':
-        o.fillRange(_at(arg(1), o.length, 0), _at(arg(2), o.length, o.length), a[0]);
+        o.fillRange(
+          _at(arg(1), o.length, 0),
+          _at(arg(2), o.length, o.length),
+          a[0],
+        );
         return o;
       case 'sort':
         _sort(o, arg(0));
@@ -679,7 +723,9 @@ dynamic jsInvoke(dynamic o, dynamic name, List<dynamic> a, [bool opt = false]) {
       case 'keys':
         return <dynamic>[for (var i = 0; i < o.length; i++) i];
       case 'entries':
-        return <dynamic>[for (var i = 0; i < o.length; i++) <dynamic>[i, o[i]]];
+        return <dynamic>[
+          for (var i = 0; i < o.length; i++) <dynamic>[i, o[i]],
+        ];
       case 'at':
         final i = jsNum(a[0]).toInt(), j = i < 0 ? o.length + i : i;
         return j >= 0 && j < o.length ? o[j] : null;
@@ -704,7 +750,9 @@ dynamic jsInvoke(dynamic o, dynamic name, List<dynamic> a, [bool opt = false]) {
         final l = <dynamic>[for (final m in r.re.allMatches(o)) m[0]];
         return l.isEmpty ? null : l;
       case 'matchAll':
-        return <dynamic>[for (final m in (a[0] as JsRegExp).re.allMatches(o)) _match(m)];
+        return <dynamic>[
+          for (final m in (a[0] as JsRegExp).re.allMatches(o)) _match(m),
+        ];
       case 'includes':
         return o.contains(jsStr(a[0]));
       case 'startsWith':
@@ -718,7 +766,9 @@ dynamic jsInvoke(dynamic o, dynamic name, List<dynamic> a, [bool opt = false]) {
         return s < e ? o.substring(s, e) : '';
       case 'substring':
         final s = jsNum(a[0]).toInt().clamp(0, o.length),
-            e = a.length < 2 ? o.length : jsNum(a[1]).toInt().clamp(0, o.length);
+            e = a.length < 2
+                ? o.length
+                : jsNum(a[1]).toInt().clamp(0, o.length);
         return s < e ? o.substring(s, e) : o.substring(e, s);
       case 'toLowerCase':
         return o.toLowerCase();
