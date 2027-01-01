@@ -1,0 +1,19 @@
+name: sim_stage
+description: Draws the screens that the simulation writes, with Flutter.
+publish_to: 'none'
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  sim_core:
+    path: ../sim_core
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

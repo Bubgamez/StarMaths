@@ -1,30 +1,52 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 
-import 'features/galaxy/galaxy_screen.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(const ProviderScope(child: StarRescueApp()));
+import 'src/game_view.dart';
+import 'src/sound.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // the game fills the whole screen, without the clock and the battery
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  LicenseRegistry.addLicense(() async* {
+    for (final (name, file) in const [
+      (['Baloo 2'], 'Baloo2-OFL.txt'),
+      (['Nunito'], 'Nunito-OFL.txt'),
+      (['DejaVu Sans (subset)'], 'DejaVu-LICENSE.txt'),
+    ]) {
+      yield LicenseEntryWithLineBreaks(
+        name,
+        await rootBundle.loadString('assets/fonts/$file'),
+      );
+    }
+  });
+  final store = await SharedPreferences.getInstance();
+  final sound = Sound(await VoiceIndex.load());
+  unawaited(sound.open());
+  runApp(StarRescueApp(store: store, sound: sound));
 }
 
 class StarRescueApp extends StatelessWidget {
-  const StarRescueApp({super.key, this.showIntroOnStart = true});
+  const StarRescueApp({super.key, required this.store, this.sound});
 
-  final bool showIntroOnStart;
+  final SharedPreferences store;
+
+  final Sound? sound;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return WidgetsApp(
       title: 'Star Rescue',
+      color: const Color(0xFF0E1433),
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF3B2A8C),
-          brightness: Brightness.dark,
-        ),
-        scaffoldBackgroundColor: const Color(0xFF0E1433),
-      ),
-      home: GalaxyScreen(showIntroOnStart: showIntroOnStart),
+      locale: const Locale('sv'),
+      supportedLocales: const [Locale('sv')],
+      builder: (context, _) => GameView(store: store, sound: sound),
     );
   }
 }

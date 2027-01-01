@@ -1,36 +1,37 @@
 # Star Rescue (StarMaths)
 
-A space maths adventure for children aged 6 to 18. The child flies a ship
-between topic planets (Addition, Subtraction, ...), earns yellow stars for
-cosmetics, uses one jump of daily fuel per new planet on the free tier, and
-earns red stars on subscription planets.
+A space maths adventure in Swedish for children aged 5 to 9. The child flies a
+ship between 17 planets, solves tasks, chases Virrvarret and gives Luma her
+lights back. Names are not final.
 
-Built with Flutter and Flame. See the architecture and sprint plan doc for the
-full design.
+The app runs **the same script as the clickable simulation**, turned into Dart
+by a tool, so that both always ask the same questions and tell the same story.
+There is no web page inside the app: the screens are drawn with Flutter.
 
 ## Layout
 
 ```
-apps/mobile/            Flutter app (iOS, Android, web preview)
-  lib/features/onboarding/  story intro and "Så spelar du"
-  lib/features/galaxy/  map, travel, fuel
-  lib/features/planet/  landing, level choice, missions
-  lib/features/surface/ walk on the planet (Flame), robot hunt, guard
-  lib/features/minigames/  Meteorregn, Minnesjakten, Tornbygget
-  lib/state/            Riverpod state: progress, wallet, fuel
-  lib/features/hangar/  ship and astronaut cosmetics (planned)
-  lib/features/quests/  daily quests, streaks (planned)
-  lib/features/parent/  parent gate, dashboard, settings (planned)
-  lib/data/             Drift tables, repositories, sync (planned)
-packages/maths_core/    pure Dart: generators for + − × ÷, adaptive dial, skill steps, levels
-packages/economy/       pure Dart: stars, fuel, wallet ledger
-backend/supabase/       SQL migrations, RLS, edge functions (planned)
-content/                planets.yaml and later quests and story
-.github/workflows/      CI: format, analyze, test, web build
+apps/mobile/            The app (iOS first; also Android and a web preview)
+  lib/src/game_view.dart     runs the game: frames, touch, saving, keyboard
+  lib/src/fit.dart           keeps the page clear of the notch
+  lib/src/sound.dart         Orbi's voice, effects and music
+  lib/src/worksheet_pdf.dart the parents' worksheets as a PDF
+  assets/               pictures, fonts, sounds and 15,581 recorded lines
+packages/sim_core/      the simulation's script in Dart (*.g.dart, generated)
+                        on a small JavaScript runtime (js.dart)
+packages/sim_stage/     draws what the script writes: html, css, svg,
+                        animation, touch and scrolling
+packages/maths_core/    the first version's rules, no longer used by the app
+packages/economy/       the same, for stars and fuel
+tool/sim_port/          turns a new version of the simulation into the app
+.github/workflows/      CI: format, analyze, tests, web and iPhone builds
 ```
 
-The packages under `packages/` have no Flutter imports, so all game rules are
-tested with plain `dart test`.
+## Bring over a new version of the simulation
+
+Never edit the `*.g.dart` files. Change the simulation and run the tools again,
+which needs Node, and ffmpeg and Chromium for the sounds. See
+[tool/sim_port/README.md](tool/sim_port/README.md).
 
 ## Getting started
 
@@ -40,42 +41,15 @@ one `pub get` at the root resolves everything.
 ```sh
 flutter pub get
 flutter analyze
-(cd packages/maths_core && dart test)
-(cd packages/economy && dart test)
-(cd apps/mobile && flutter test)
-(cd apps/mobile && flutter run -d chrome)   # or an emulator / device
+(cd packages/sim_core && dart test)        # 2,040 questions, same as the simulation
+(cd packages/sim_stage && flutter test test/play_test.dart)
+(cd apps/mobile && flutter test)           # SHOTS=<folder> saves pictures
+(cd apps/mobile && flutter run)            # an iPhone, an emulator or Chrome
 ```
 
-## What works today
+## Not the same as in the simulation
 
-The app follows the clickable simulation, in Swedish. Names are not final.
-
-- First launch: the season 1 story, then "Så spelar du" (also behind the ?
-  button on the galaxy).
-- Galaxy with Plusplaneten, Minusmånen, Gångertitanen, Divida and the locked
-  Bråknebulosan. One new planet a day on free fuel; replays are free.
-- First landing asks Lätt, Medel or Svår (1, 2 or 3 stars per right first
-  answer, 0 if the first answer was wrong). Changeable on the planet.
-- Missions of 10 multiple-choice problems over a Flame starfield, with Orbi's
-  hint. Each topic has 5 skill steps; the next starts at 80% right. The
-  adaptive dial moves slowly (last 10 answers, 8 answers between changes), but
-  every 5 right first tries in a row make the maths harder at once. After 3
-  wrong in a row the mission drops a step until 2 are right.
-- "Utforska planeten": walk by tapping, dragging or arrow keys, follow the radar
-  (Iskallt to Jättevarmt!) and "Leta här" to find the planet's sleeping robot
-  (Pling, Mutter, Kuggis, Halvdan). One right answer wakes it and it follows
-  you. The guard tells facts about the topic.
-- Three mini-games per planet: Meteorregn, Minnesjakten and Tornbygget.
-- State is in memory only; Drift storage and sync arrive in sprints 3 to 6.
-
-Placeholders: the surface is drawn in code and the robots are a tinted Orbi
-until the walk art from the art brief arrives.
-
-## Art
-
-`apps/mobile/assets/art/` holds the Cinematic 2.5D art pack (v1.1) as WebP, with
-`2.0x/` and `3.0x/` density variants. Use the paths in
-`apps/mobile/lib/art/art.dart` (`Art.pltPlusPrimeGlobe`, `Art.uiStarGold`...)
-instead of typing file names. Build the pilot from
-`pilotLayers()` in `lib/art/pilot_layers.dart` (all layers share one canvas). After adding art, run
-`python3 tool/gen_art.py assets/art lib/art/art.dart` from `apps/mobile`.
+- Nothing about the play is sent anywhere. The save stays on the phone.
+- Buying the parents' package is still pretended: no payment is connected.
+- On phones with a notch the page is a little lower, and the fullest questions
+  are drawn closer together.
