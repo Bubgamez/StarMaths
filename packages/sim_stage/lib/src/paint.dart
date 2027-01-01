@@ -716,7 +716,20 @@ class Painter {
         )..pushStyle(Layout.textStyle(cs, color: empty ? cs.color.withValues(alpha: .55) : null));
         pb.addText(t);
         final p = pb.build()..layout(ui.ParagraphConstraints(width: r.width));
-        c.drawParagraph(p, ui.Offset(r.left, r.center.dy - p.height / 2));
+        c.drawParagraph(p, ui.Offset(r.left + (e.tag == 'select' ? 4 : 0), r.center.dy - p.height / 2));
+        if (e.tag == 'select') {
+          final x = r.right - 9, y = r.center.dy;
+          c.drawPath(
+            ui.Path()
+              ..moveTo(x - 4, y - 2)
+              ..lineTo(x, y + 2)
+              ..lineTo(x + 4, y - 2),
+            ui.Paint()
+              ..color = cs.color
+              ..style = ui.PaintingStyle.stroke
+              ..strokeWidth = 2,
+          );
+        }
     }
   }
 

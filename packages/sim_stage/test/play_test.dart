@@ -29,6 +29,7 @@ void main() {
           jsonDecode(File('test/save.json').readAsStringSync())
               as Map<String, dynamic>;
       save['age'] = 5 + seed % 5;
+      T pick<T>(List<T> l) => l[rnd.nextInt(l.length)];
       final trail = <String>[];
       final errors = <String>[];
       final g = Game(
@@ -57,6 +58,39 @@ void main() {
       g.start();
       await wait(1500);
       for (var i = 0; i < steps; i++) {
+        // now and then straight to somewhere else, so that all of it is seen
+        if (seed.isOdd && i % 15 == 0) {
+          final p = pick(const [
+            'add', 'sub', 'mul', 'div', 'cnt', 'pat', 'clk', 'rob', 'kom', //
+            'myn', 'dub', 'lik', 'spg', 'tiv', 'geo', 'frac', 'bag',
+          ]);
+          final to = rnd.nextInt(8);
+          trail.add('jump:$to#"$p"');
+          g.stage.guard(() {
+            sim.close([]);
+            js.jsSet(sim.S, 'planet', p);
+            js.jsSet(sim.S, 'at', p);
+            switch (to) {
+              case 0:
+                sim.startGame([
+                  pick(const ['met', 'mem', 'tow', 'trn', 'klo', 'bub']),
+                ]);
+              case 1:
+                sim.go(['surface']);
+              case 2:
+                sim.go(['parent']);
+              case 3:
+                sim.startMission([5]);
+              case 4:
+                final ms = js.jsGet(sim.S, 'ms');
+                if (ms != null) js.jsSet(ms, 'p', pick(const ['intro', 'clear']));
+                sim.go(['galaxy']);
+              default:
+                sim.startMission([rnd.nextInt(5)]);
+            }
+          });
+          await wait(600);
+        }
         final over = g.stage.byId('sheet')!;
         final top = '${over.get('className')}'.contains('on')
             ? over
@@ -67,7 +101,8 @@ void main() {
               final r = g.stage.rectOf(e);
               return (r['width'] as num) > 0 &&
                   (r['top'] as num) < 844 &&
-                  (r['bottom'] as num) > 0;
+                  (r['bottom'] as num) > 0 &&
+                  (e.attrs['data-act'] != 'obback' || rnd.nextInt(5) == 0);
             })
             .toList();
         if (all.isEmpty) {
@@ -98,6 +133,15 @@ void main() {
           g.stage.blur(g.stage.focused!);
         }
         await wait(rnd.nextInt(5) == 0 ? 4000 : 400);
+      }
+      if (Platform.environment['TRAIL'] != null) {
+        final n = <String, int>{};
+        for (final x in trail) {
+          final k = x.split(RegExp('[=#]')).first + x.split('"').skip(1).join();
+          n[k] = (n[k] ?? 0) + 1;
+        }
+        // ignore: avoid_print
+        print(n);
       }
       g.stage.dispose();
       await t.pump(const Duration(seconds: 30));

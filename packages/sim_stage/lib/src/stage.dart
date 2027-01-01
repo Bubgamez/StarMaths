@@ -614,8 +614,14 @@ class Stage {
         t = t.substring(1, t.length - 1).replaceAllMapped(RegExp(r'\\([0-9a-fA-F]{1,6}) ?'), (m) => String.fromCharCode(int.parse(m[1]!, radix: 16)));
       }
       if (t.isNotEmpty) {
-        final x = Bx(null, live, Kind.text, text: t)..up = p;
-        p.kids.add(x);
+        final x = Bx(null, live, Kind.text, text: t);
+        if (k == Kind.flex || k == Kind.grid) {
+          final w = Bx(null, CS(const {'display': 'block'}, live), Kind.block)..kids = [x];
+          _adopt(w);
+          p.kids.add(w);
+        } else {
+          p.kids.add(x);
+        }
       }
       w == 'before' ? e.boxBefore = p : e.boxAfter = p;
       _adopt(p);

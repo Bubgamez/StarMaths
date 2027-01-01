@@ -153,6 +153,20 @@ class Layout {
     return null;
   }
 
+  /// How wide a field for text or a list to choose from is by itself.
+  double? _field(Bx b) {
+    final e = b.el!;
+    if (e.tag == 'input') return e.attrs['type'] == 'checkbox' ? 13 : 150;
+    if (e.tag != 'select') return null;
+    var w = 0.0;
+    for (final o in e.all.where((x) => x.tag == 'option')) {
+      final t = ui.ParagraphBuilder(ui.ParagraphStyle(maxLines: 1))..pushStyle(textStyle(b.cs));
+      t.addText(o.text);
+      w = math.max(w, (t.build()..layout(const ui.ParagraphConstraints(width: 1000))).maxIntrinsicWidth);
+    }
+    return w + 24;
+  }
+
   // ---------------------------------------------------------------- natural widths
   double maxContent(Bx b) => b._maxC ??= _intrinsic(b, true);
   double minContent(Bx b) => b._minC ??= _intrinsic(b, false);
@@ -178,7 +192,7 @@ class Layout {
       final hl = b.cs.len('height'), r = _ratio(b);
       if (!hl.auto && !hl.rel && r != null) return lim(hl.px * r + pb);
       final n = natural(b);
-      if (n == null) return lim((b.el!.tag == 'input' ? 150 : 0) + pb);
+      if (n == null) return lim((_field(b) ?? 0) + pb);
       return lim(n.$1.abs() + pb);
     }
     final ar = b.cs.raw('aspect-ratio'), hl = b.cs.len('height');
@@ -239,7 +253,7 @@ class Layout {
       } else if (specH != null && r != null) {
         ww = _clampW(b, (specH - pbH) * r + pbW, cbW);
       } else {
-        ww = n == null ? (b.el!.tag == 'input' ? 150 : pbW) : (n.$1 < 0 ? cbW : n.$1 + pbW);
+        ww = n == null ? (_field(b) ?? 0) + pbW : (n.$1 < 0 ? cbW : n.$1 + pbW);
         ww = _clampW(b, ww, cbW);
       }
       b.w = ww;
