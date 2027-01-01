@@ -8,6 +8,7 @@ workspace:
   - apps/mobile
   - packages/maths_core
   - packages/economy
+  - packages/sim_core
 
 dev_dependencies:
   lints: ^6.0.0
