@@ -83,6 +83,9 @@ class ImageStore {
 
   final Set<String> missing = {};
 
+  /// Waits until every picture asked for so far is here, or known to be missing.
+  Future<void> settled() => Future.wait(_busy.values.toList());
+
   void _trim() {
     if (_bytes < limit) return;
     final l = _used.entries.toList()..sort((a, b) => a.value - b.value);

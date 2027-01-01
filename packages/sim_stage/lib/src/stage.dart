@@ -808,6 +808,57 @@ class Stage {
     return m[id];
   }
 
+  /// How the focused text field looks, so that the keyboard's own field can be
+  /// put on top of it.
+  InputLook? inputLook() {
+    final e = focused, cs = e?.live ?? e?.cs;
+    if (e == null || cs == null || e.tag != 'input' || e.box == null) return null;
+    final r = rectOf(e);
+    double v(String k) => (r[k] as num).toDouble();
+    return InputLook(
+      el: e,
+      rect: ui.Rect.fromLTWH(v('left'), v('top'), v('width'), v('height')),
+      color: cs.color,
+      family: cs.family,
+      size: cs.fontSize,
+      weight: cs.weight,
+      center: cs.raw('text-align') == 'center',
+      padding: cs.len('padding-left').px,
+      value: '${e.get('value')}',
+      placeholder: e.attrs['placeholder'] ?? '',
+      maxLength: int.tryParse(e.attrs['maxlength'] ?? ''),
+      numeric: e.attrs['inputmode'] == 'numeric',
+      words: e.attrs['autocapitalize'] == 'words',
+    );
+  }
+
+  /// What a screen reader can read and press, in the order of the page.
+  List<Spoken> spoken() {
+    flush();
+    final out = <Spoken>[];
+    // a sheet on top hides everything under it
+    final sheetEl = byId('sheet'), on = sheetEl != null && '${sheetEl.get('className')}'.split(' ').contains('on');
+    void walk(El e) {
+      if (e.attrs['aria-hidden'] == 'true' || e.attrs.containsKey('hidden')) return;
+      final cs = e.live ?? e.cs;
+      if (cs == null || cs.display == 'none' || cs.raw('visibility') == 'hidden') return;
+      final press = e.tag == 'button' || e.tag == 'input' || e.tag == 'select', name = e.attrs['aria-label'];
+      final plain = e.nodes.any((k) => k is Tx && k.data.trim().isNotEmpty);
+      if (press || name != null || plain) {
+        final r = rectOf(e), w = (r['width'] as num).toDouble(), h = (r['height'] as num).toDouble();
+        final t = (name ?? (e.tag == 'input' ? e.attrs['placeholder'] ?? '' : e.text)).replaceAll(RegExp(r'\s+'), ' ').trim();
+        if (t.isNotEmpty && w > 1 && h > 1) {
+          out.add(Spoken(e, ui.Rect.fromLTWH((r['left'] as num).toDouble(), (r['top'] as num).toDouble(), w, h), t, press, e.disabled));
+          return;
+        }
+      }
+      e.els.forEach(walk);
+    }
+
+    walk(on ? sheetEl : root);
+    return out;
+  }
+
   // ---------------------------------------------------------------- touch
   El? hit(double x, double y) {
     flush();
@@ -1186,6 +1237,42 @@ class Stage {
     'DOMMatrix' => DomMatrix(a.isEmpty ? Mx.id : parseTransform(jsStr(a[0]), 0, 0, 16)),
     _ => throw UnsupportedError('The app has no new $n'),
   };
+}
+
+/// See [Stage.inputLook].
+class InputLook {
+  const InputLook({
+    required this.el,
+    required this.rect,
+    required this.color,
+    required this.family,
+    required this.size,
+    required this.weight,
+    required this.center,
+    required this.padding,
+    required this.value,
+    required this.placeholder,
+    required this.maxLength,
+    required this.numeric,
+    required this.words,
+  });
+  final El el;
+  final ui.Rect rect;
+  final ui.Color color;
+  final String family, value, placeholder;
+  final double size, padding;
+  final int weight;
+  final int? maxLength;
+  final bool center, numeric, words;
+}
+
+/// One thing on the page for a screen reader.
+class Spoken {
+  const Spoken(this.el, this.rect, this.text, this.button, this.disabled);
+  final El el;
+  final ui.Rect rect;
+  final String text;
+  final bool button, disabled;
 }
 
 class Ev with JsHost {

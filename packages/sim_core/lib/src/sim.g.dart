@@ -6369,7 +6369,7 @@ dynamic sceneEnd(List<dynamic> a$) { dynamic c;
 c = SC;
 (SC = null);
 hushAll([]);
-filmAwake([false]);
+jsHook('filmAwake', [false]);
 (afterClose = ((jsT(c) && jsT(jsGet(c, 'end'))) ? jsGet(c, 'end') : null));
 close([]);
  return null; }
@@ -6512,7 +6512,7 @@ if (jsT((jsT(jsGet(c, 'film')) ? !jsT(last) : jsAnd(!jsT(last), () => !jsT(jsGet
  }
  return null; }), ((jsT(jsGet(c, 'film')) && jsT(jsGet(st, 'br'))) ? 1100 : 550)]), null]);
  }
-jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { if (jsT(jsCall(here, []))) { jsSeq([filmAwake([false]), (jsSet($(['sgbt']), 'innerHTML', '${jsStr((jsT(jsGet(st, 'gal')) ? '<button class="btn sggo" data-act="galaxgo">Res till nästa galax för att hjälpa Luma!</button><button class="btn dk sgad" data-act="galaxgate"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Jag är vuxen</button>' : '<button class="btn dk sgre" data-act="sgagain" aria-label="Hör sidan igen"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 108-8H7M10 1L7 4l3 3"/></svg></button>'))}<button class="btn ${jsStr((jsT(jsGet(st, 'gal')) ? 'dk' : ''))}" data-act="sgnext">${jsStr((jsT(last) ? jsGet(c, 'label') : 'Nästa'))}</button>'))]);
+jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { if (jsT(jsCall(here, []))) { jsSeq([jsHook('filmAwake', [false]), (jsSet($(['sgbt']), 'innerHTML', '${jsStr((jsT(jsGet(st, 'gal')) ? '<button class="btn sggo" data-act="galaxgo">Res till nästa galax för att hjälpa Luma!</button><button class="btn dk sgad" data-act="galaxgate"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Jag är vuxen</button>' : '<button class="btn dk sgre" data-act="sgagain" aria-label="Hör sidan igen"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 108-8H7M10 1L7 4l3 3"/></svg></button>'))}<button class="btn ${jsStr((jsT(jsGet(st, 'gal')) ? 'dk' : ''))}" data-act="sgnext">${jsStr((jsT(last) ? jsGet(c, 'label') : 'Nästa'))}</button>'))]);
  }
  return null; }), 350]);
  return null; });
@@ -6550,7 +6550,7 @@ dynamic galaxGate(List<dynamic> a$) { dynamic c;
 c = SC;
 (SC = null);
 hushAll([]);
-filmAwake([false]);
+jsHook('filmAwake', [false]);
 (afterClose = null);
 if ((jsT(c) && jsT(jsGet(c, 'end')))) { jsInvoke(c, 'end', []);
  }
@@ -6592,17 +6592,6 @@ sceneNext([]);
 
 dynamic filmLock = null;
 
-dynamic filmAwake(List<dynamic> a$) { dynamic on; on = jsArg(a$, 0);try { if ((jsT(on) && jsT(jsGet(jsHost('navigator'), 'wakeLock')))) { jsInvoke(jsInvoke(jsInvoke(jsGet(jsHost('navigator'), 'wakeLock'), 'request', ['screen']), 'then', [((List<dynamic> a$) { dynamic l; l = jsArg(a$, 0);if ((jsT(SC) && jsT(jsGet(SC, 'film')))) { (filmLock = l);
- } else { jsInvoke(l, 'release', []);
- }
- return null; })]), 'catch', [((List<dynamic> a$) { return 0; })]);
- } else if (jsT(filmLock)) { jsInvoke(jsInvoke(filmLock, 'release', []), 'catch', [((List<dynamic> a$) { return 0; })]);
-(filmLock = null);
- }
- } catch (e) { (filmLock = null);
- }
- return null; }
-
 dynamic sagaFilm(List<dynamic> a$) { dynamic o, r, z, mark, steps;
 o = (jsT(jsGet(jsGet(S, 'ms'), 'z')) ? jsInvoke(jsGet(jsGet(S, 'ms'), 'old'), 'find', [((List<dynamic> a$) { dynamic x; x = jsArg(a$, 0);return jsEq(jsGet(x, 'z'), 0); })]) : jsGet(S, 'ms')); r = jsGet(o, 'r'); z = jsGet(ZONES, 0); mark = ((List<dynamic> a$) { dynamic l, x; l = jsArg(a$, 0);x = jsArg(a$, 1);return jsInvoke(l, 'map', [((List<dynamic> a$) { dynamic s, i; s = jsArg(a$, 0);i = jsArg(a$, 1);return (jsT(i) ? s : <String, dynamic>{...jsObj(s), ...jsObj(x)}); })]); });
 steps = <dynamic>[...jsIter(jsCall(mark, [jsInvoke(z, 'intro', []), <String, dynamic>{'ch': 1, 'lit': 12}])), <String, dynamic>{'w': 'O', 'do': 'launch', 't': jsInvoke(z, 'till', [jsGet(r, 0)]), 'id': jsGet(r, 0), 'br': 1}];
@@ -6612,7 +6601,7 @@ jsInvoke(steps, 'push', [...jsIter(jsInvoke(jsCall(mark, [q, <String, dynamic>{'
  return null; })]);
 scenePlay([steps, null, <String, dynamic>{'again': 1, 'film': 1, 'label': 'Klart', 'lit': 12}]);
 filmBtns([]);
-filmAwake([true]);
+jsHook('filmAwake', [true]);
  return null; }
 
 dynamic filmStep(List<dynamic> a$) { dynamic c, st; c = jsArg(a$, 0);st = jsArg(a$, 1);dynamic b, p;
@@ -11221,32 +11210,6 @@ jsInvoke(jsInvoke(c, 'getContext', ['2d']), 'drawImage', [i, jsMul(x, sx), jsMul
 return (jsSet(pkCache, k, jsInvoke(c, 'toDataURL', ['image/png'])));
  return null; }
 
-dynamic pkSave(List<dynamic> a$) async { dynamic say, b;
-say = ((List<dynamic> a$) { dynamic t, bad; t = jsArg(a$, 0);bad = jsArg(a$, 1);dynamic e;
-e = $(['pkmsg']);
-if (jsT(e)) { (jsSet(e, 'textContent', t));
-(jsSet(jsGet(e, 'style'), 'cssText', (jsT(bad) ? 'font-weight:800;color:#8E1B2C' : '')));
- }
- return null; }); b = jsInvoke(jsHost('document'), 'querySelector', ['[data-act=pkpdf]']);
-if ((jsT(jsGet(jsProps('pkSave'), 'on')) || !jsT(PKS))) { return null;
- }
-(jsSet(jsProps('pkSave'), 'on', true));
-if (jsT(b)) { (jsSet(b, 'disabled', true));
- }
-jsCall(say, ['Gör filen …']);
-try { dynamic f, D;
-f = (await jsAwait(jsHook('pkPdf', [jsGet(PKS, 'html')]))); D = ((jsT(jsGet(jsHost('window'), 'claude')) && jsT(jsGet(jsGet(jsHost('window'), 'claude'), 'use'))) ? (await jsAwait(jsPromise('race', [<dynamic>[jsInvoke(jsGet(jsHost('window'), 'claude'), 'use', ['downloads']), jsNewPromise([((List<dynamic> a$) { dynamic r; r = jsArg(a$, 0);return jsCall(jsHost('setTimeout'), [((List<dynamic> a$) { return jsCall(r, [null]); }), 8000]); })])]]))) : null);
-if (!jsT(D)) { jsCall(say, ['Filen kan inte sparas här. Öppna spelet på claude.ai när du är inloggad.', true]);
- } else { (await jsAwait(jsInvoke(D, 'save', [<String, dynamic>{'filename': jsAdd(jsInvoke(jsInvoke(jsInvoke(jsGet(PKS, 'file'), 'normalize', ['NFD']), 'replace', [jsRe('[\\u0300-\\u036f]', 'g'), '']), 'replace', [jsRe('[^a-z0-9]+', 'g'), '-']), '.pdf'), 'data': f}])));
-jsCall(say, ['Klart! Öppna filen och skriv ut den i A4.']);
- }
- } catch (e) { jsCall(say, [(jsT(jsInvoke(jsRe('declin|cancel|denied|abort', 'i'), 'test', ['${jsStr(jsAnd(e, () => jsGet(e, 'code')))} ${jsStr(jsAnd(e, () => jsGet(e, 'name')))} ${jsStr(jsAnd(e, () => jsGet(e, 'message')))}'])) ? 'Filen sparades inte.' : 'Det gick inte att göra filen. Försök igen.'), true]);
- }
-(jsSet(jsProps('pkSave'), 'on', false));
-if (jsT(b)) { (jsSet(b, 'disabled', false));
- }
- return null; }
-
 dynamic parent(List<dynamic> a$) { dynamic bars, started, rate, weak, w, tk, lv, PG, wrap, pg, bk;
 bars = jsInvoke(jsInvoke(PLANETS, 'map', [((List<dynamic> a$) { dynamic p; p = jsArg(a$, 0);dynamic ok, all, m;
 final d122$ = jsIter(jsGet(jsGet(jsGet(S, 'stats'), 'byPlanet'), jsGet(p, 'id')));ok = jsArg(d122$, 0); all = jsArg(d122$, 1);
@@ -11973,7 +11936,7 @@ i = jsInvoke(PLANETS, 'findIndex', [((List<dynamic> a$) { dynamic p; p = jsArg(a
 (jsSet(PKB, 'f', jsGet(jsGet(PLANETS, jsMod(jsAdd(i, 1), jsGet(PLANETS, 'length'))), 'id')));
 return render([]);
  }
-if (jsEq(a, 'pkpdf')) { return pkSave([]);
+if (jsEq(a, 'pkpdf')) { return jsHook('pkSave', []);
  }
 if (jsEq(a, 'uiswap')) { (jsSet(S, 'ui', (jsT(NUI([])) ? 'old' : 'new')));
 save([]);

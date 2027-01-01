@@ -10,13 +10,16 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.1.0
-  flame: ^1.38.2
-  flutter_riverpod: ^3.5.0
-  maths_core:
-    path: ../../packages/maths_core
-  economy:
-    path: ../../packages/economy
+  flutter_soloud: ^5.6.2
+  flutter_tts: ^4.2.5
+  pdf: ^3.13.0
+  printing: ^6.0.0
+  shared_preferences: ^2.5.6
+  sim_core:
+    path: ../../packages/sim_core
+  sim_stage:
+    path: ../../packages/sim_stage
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:
@@ -24,7 +27,30 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
-  uses-material-design: true
   assets:
     - assets/art/
-
+    - assets/fonts/Baloo2-OFL.txt
+    - assets/fonts/Nunito-OFL.txt
+    - assets/fonts/DejaVu-LICENSE.txt
+    - assets/sfx/
+    - assets/voice/
+  # the weights that the simulation's page loads, and no more
+  fonts:
+    - family: Baloo 2
+      fonts:
+        - asset: assets/fonts/Baloo2_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Baloo2_800ExtraBold.ttf
+          weight: 800
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito_500Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Nunito_700Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Nunito_800ExtraBold.ttf
+          weight: 800
+    - family: Symbols
+      fonts:
+        - asset: assets/fonts/Symbols_700.ttf
+          weight: 700

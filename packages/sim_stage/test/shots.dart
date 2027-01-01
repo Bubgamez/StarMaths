@@ -44,6 +44,7 @@ void main() {
       void oops(Object e, StackTrace s) =>
           log.add('$e\n${'$s'.split('\n').take(8).join('\n')}');
       final g = Game(
+        height: double.parse(Platform.environment['HEIGHT'] ?? '844'),
         load: (s) =>
             File('${plan['art']}/${s.replaceFirst('art/', '')}').readAsBytes(),
         saved: plan['save'] == null

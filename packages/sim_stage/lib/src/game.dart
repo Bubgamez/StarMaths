@@ -10,15 +10,18 @@ import 'images.dart';
 import 'stage.dart';
 
 class Game {
-  Game({required Future<Uint8List> Function(String src) load, Map<String, String> saved = const {}}) {
+  Game({required Future<Uint8List> Function(String src) load, Map<String, String> saved = const {}, double height = 844}) {
     images = ImageStore(load, (size) => stage.pictureReady(size));
-    stage = Stage(sim.simCss, images: images);
+    stage = Stage('${sim.simCss}#stage{height:${height}px}${height < 844 ? low : ''}', images: images, height: height);
     stage.storage.addAll(saved);
     stage.root.innerHTML = '<body class="bare">${sim.simBody}</body>';
     jsHost = stage.host;
     jsHostNew = stage.hostNew;
     jsHook = hook;
   }
+  /// A phone with a notch has less room than the simulation's 844: the fullest
+  /// questions are drawn a little closer together there.
+  static const low = '.qtop{flex-shrink:0}.tight{gap:5px!important;padding-top:10px!important;padding-bottom:8px!important}.tight .trow .btn{min-height:42px;padding-top:0;padding-bottom:0}';
   late final ImageStore images;
   late final Stage stage;
 
